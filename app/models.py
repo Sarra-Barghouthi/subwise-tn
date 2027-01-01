@@ -5,7 +5,9 @@ Database tables (SQLAlchemy models).
         ├─< PriceReport >─────── Plan
         └─< GroupMember >── SharingGroup >── Plan
   Plan ─< PriceHistory           Bundle (telco offers)
+  User ─< ApiKey                   (developer access for third-party apps)
 """
+import hashlib
 import secrets
 from datetime import datetime, timezone
 
@@ -68,6 +70,7 @@ class Plan(db.Model):
     source_url = db.Column(db.String(255))
     verified_on = db.Column(db.String(10))
     status = db.Column(db.String(20), default="to_verify")      # verified | to_verify | to_fill
+    notes = db.Column(db.String(255))                            # caveats on the price (conflicting sources...)
     history = db.relationship("PriceHistory", backref="plan", cascade="all, delete-orphan",
                               order_by="PriceHistory.changed_at")
 
@@ -160,3 +163,37 @@ class PriceReport(db.Model):
                 "currency": self.currency, "evidence_url": self.evidence_url,
                 "comment": self.comment, "status": self.status,
                 "reported_by": self.user.name, "created_at": self.created_at.isoformat()}
+
+
+class ApiKey(db.Model):
+    """Developer key for a third-party app. Only a SHA-256 hash is stored; the key is shown once."""
+    __tablename__ = "api_keys"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    name = db.Column(db.String(80), nullable=False)              # the app's name
+    prefix = db.Column(db.String(12), nullable=False)            # first characters, to recognise the key
+    key_hash = db.Column(db.String(64), unique=True, nullable=False)
+    daily_quota = db.Column(db.Integer, default=1000)
+    usage_date = db.Column(db.String(10))                        # day the counter below refers to
+    usage_today = db.Column(db.Integer, default=0)
+    total_requests = db.Column(db.Integer, default=0)
+    created_at = db.Column(db.DateTime, default=now)
+    last_used_at = db.Column(db.DateTime)
+    revoked_at = db.Column(db.DateTime)
+
+    @staticmethod
+    def hash(raw):
+        return hashlib.sha256(raw.encode()).hexdigest()
+
+    @classmethod
+    def generate(cls, user_id, name, daily_quota=1000):
+        raw = "sw_" + secrets.token_urlsafe(32)
+        return cls(user_id=user_id, name=name, prefix=raw[:10], key_hash=cls.hash(raw),
+                   daily_quota=daily_quota), raw
+
+    def to_dict(self):
+        return {"id": self.id, "name": self.name, "prefix": self.prefix, "daily_quota": self.daily_quota,
+                "usage_today": self.usage_today if self.usage_date == now().date().isoformat() else 0,
+                "total_requests": self.total_requests, "created_at": self.created_at.isoformat(),
+                "last_used_at": self.last_used_at.isoformat() if self.last_used_at else None,
+                "revoked": self.revoked_at is not None}
