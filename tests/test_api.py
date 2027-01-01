@@ -6,7 +6,12 @@ from app import create_app
 
 @pytest.fixture
 def client(tmp_path):
-    app = create_app({"SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path}/test.db", "TESTING": True})
+    from app.access import reset_limits
+    from app.services.exchange import reset_cache
+    reset_limits()
+    reset_cache()
+    app = create_app({"SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path}/test.db", "TESTING": True,
+                      "RATE_LIMIT_ANON_PER_MIN": 10000, "RATE_LIMIT_KEY_PER_MIN": 10000})
     return app.test_client()
 
 
