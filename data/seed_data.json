@@ -1,0 +1,46 @@
+{
+  "_info": {
+    "description": "Seed data for SubWise TN. status: verified = checked on the official page; to_verify = secondary source, confirm on the official page; to_fill = price still missing (null).",
+    "collected_on": "2026-12-09",
+    "cti_annual_allowance_tnd": 1000
+  },
+  "services": [
+    {"id": "netflix", "name": "Netflix", "category": "video", "content_focus": "international", "tmdb_provider": "Netflix", "website": "https://www.netflix.com/tn/"},
+    {"id": "shahid", "name": "Shahid VIP", "category": "video", "content_focus": "arabic", "tmdb_provider": "Shahid VIP", "website": "https://shahid.mbc.net"},
+    {"id": "osn", "name": "OSN+", "category": "video", "content_focus": "mixed", "tmdb_provider": "OSN+", "website": "https://osnplus.com"},
+    {"id": "youtube-premium", "name": "YouTube Premium", "category": "video", "content_focus": "mixed", "tmdb_provider": "YouTube Premium", "website": "https://www.youtube.com/premium"},
+    {"id": "spotify", "name": "Spotify Premium", "category": "music", "content_focus": "international", "tmdb_provider": null, "website": "https://www.spotify.com/tn/premium/"},
+    {"id": "anghami", "name": "Anghami Plus", "category": "music", "content_focus": "arabic", "tmdb_provider": null, "website": "https://www.anghami.com"},
+    {"id": "chatgpt", "name": "ChatGPT Plus", "category": "ai", "content_focus": "international", "tmdb_provider": null, "website": "https://chatgpt.com"}
+  ],
+  "plans": [
+    {"service_id": "spotify", "name": "Premium Individual", "audience": "individual", "seats": 1, "price": 12.50, "currency": "TND", "period_months": 1, "channel": "official", "source_url": "https://www.spotify.com/tn/premium/", "verified_on": "2026-12-09", "status": "verified"},
+    {"service_id": "spotify", "name": "Premium Duo", "audience": "duo", "seats": 2, "price": 16.50, "currency": "TND", "period_months": 1, "channel": "official", "source_url": "https://www.spotify.com/tn/premium/", "verified_on": "2026-12-09", "status": "verified"},
+    {"service_id": "spotify", "name": "Premium Family", "audience": "family", "seats": 6, "price": 19.90, "currency": "TND", "period_months": 1, "channel": "official", "source_url": "https://www.spotify.com/tn/premium/", "verified_on": "2026-12-09", "status": "verified"},
+    {"service_id": "spotify", "name": "Premium Student", "audience": "student", "seats": 1, "price": 6.50, "currency": "TND", "period_months": 1, "channel": "official", "source_url": "https://www.spotify.com/tn-ar/student/", "verified_on": "2026-12-09", "status": "verified"},
+
+    {"service_id": "youtube-premium", "name": "Individual", "audience": "individual", "seats": 1, "price": 15.99, "currency": "TND", "period_months": 1, "channel": "official", "source_url": "https://ibrahimkamara.com/blog/youtube-premium-prix-avantages-alternatives", "verified_on": "2026-12-09", "status": "to_verify"},
+    {"service_id": "youtube-premium", "name": "Family", "audience": "family", "seats": 6, "price": 23.99, "currency": "TND", "period_months": 1, "channel": "official", "source_url": "https://ibrahimkamara.com/blog/youtube-premium-prix-avantages-alternatives", "verified_on": "2026-12-09", "status": "to_verify"},
+    {"service_id": "youtube-premium", "name": "Student", "audience": "student", "seats": 1, "price": null, "currency": "TND", "period_months": 1, "channel": "official", "source_url": "https://www.youtube.com/premium/student", "verified_on": null, "status": "to_fill"},
+
+    {"service_id": "netflix", "name": "Basic", "audience": "individual", "seats": 1, "price": 3.99, "currency": "USD", "period_months": 1, "channel": "official", "source_url": "https://netflixtunisie.com.tn/offre-netflix", "verified_on": "2026-12-09", "status": "to_verify"},
+    {"service_id": "netflix", "name": "Standard", "audience": "duo", "seats": 2, "price": 7.99, "currency": "USD", "period_months": 1, "channel": "official", "source_url": "https://netflixtunisie.com.tn/offre-netflix", "verified_on": "2026-12-09", "status": "to_verify"},
+    {"service_id": "netflix", "name": "Premium", "audience": "family", "seats": 4, "price": 9.99, "currency": "USD", "period_months": 1, "channel": "official", "source_url": "https://netflixtunisie.com.tn/offre-netflix", "verified_on": "2026-12-09", "status": "to_verify"},
+    {"service_id": "netflix", "name": "Essentiel (local reseller)", "audience": "individual", "seats": 1, "price": 18.00, "currency": "TND", "period_months": 1, "channel": "reseller", "source_url": "https://netflixtunisie.com.tn/netflix-paiement-tunisie-guide-2025/", "verified_on": "2026-12-09", "status": "to_verify"},
+    {"service_id": "netflix", "name": "Standard (local reseller)", "audience": "duo", "seats": 2, "price": 42.00, "currency": "TND", "period_months": 1, "channel": "reseller", "source_url": "https://netflixtunisie.com.tn/netflix-paiement-tunisie-guide-2025/", "verified_on": "2026-12-09", "status": "to_verify"},
+    {"service_id": "netflix", "name": "Premium (local reseller)", "audience": "family", "seats": 4, "price": 65.00, "currency": "TND", "period_months": 1, "channel": "reseller", "source_url": "https://netflixtunisie.com.tn/netflix-paiement-tunisie-guide-2025/", "verified_on": "2026-12-09", "status": "to_verify"},
+
+    {"service_id": "shahid", "name": "VIP 12 months (gift card)", "audience": "individual", "seats": 1, "price": 50.11, "currency": "USD", "period_months": 12, "channel": "reseller", "source_url": "https://buffget.com/goods/shahid-vip-tunisia", "verified_on": "2026-12-09", "status": "to_verify"},
+    {"service_id": "shahid", "name": "VIP monthly", "audience": "individual", "seats": 1, "price": null, "currency": "USD", "period_months": 1, "channel": "official", "source_url": "https://shahid.mbc.net", "verified_on": null, "status": "to_fill"},
+
+    {"service_id": "osn", "name": "OSN+ monthly", "audience": "individual", "seats": 1, "price": null, "currency": "USD", "period_months": 1, "channel": "official", "source_url": "https://osnplus.com", "verified_on": null, "status": "to_fill"},
+
+    {"service_id": "anghami", "name": "Plus monthly", "audience": "individual", "seats": 1, "price": null, "currency": "TND", "period_months": 1, "channel": "official", "source_url": "https://www.anghami.com", "verified_on": null, "status": "to_fill"},
+
+    {"service_id": "chatgpt", "name": "Plus", "audience": "individual", "seats": 1, "price": 20.00, "currency": "USD", "period_months": 1, "channel": "official", "source_url": "https://chatgpt.com/pricing", "verified_on": null, "status": "to_verify"}
+  ],
+  "bundles": [
+    {"operator": "Ooredoo", "name": "Shahry 55 DT (postpaid 5G)", "price": 55.00, "currency": "TND", "period_months": 1, "includes": ["shahid"], "extras": "42 GB internet, 240 min, 200 SMS", "source_url": "https://www.webdo.tn/fr/actualite/national/ooredoo-lance-shahry-une-nouvelle-offre-postpayee-5g-pensee-pour-lete/379260/", "verified_on": "2026-12-09", "status": "to_verify"},
+    {"operator": "Orange", "name": "Shahid VIP Mobile", "price": null, "currency": "TND", "period_months": 1, "includes": ["shahid"], "extras": "mobile-only Shahid package", "source_url": "https://www.orange.tn", "verified_on": null, "status": "to_fill"}
+  ]
+}
