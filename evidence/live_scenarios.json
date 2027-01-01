@@ -1,0 +1,1391 @@
+{
+  "00 health": {
+    "request": "GET /api/v2/health",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "status": "ok"
+    }
+  },
+  "01 list services": {
+    "request": "GET /api/v2/services",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "59",
+      "x-render-origin-server": "gunicorn",
+      "x-total-count": "7"
+    },
+    "body": [
+      {
+        "id": "anghami",
+        "name": "Anghami Plus",
+        "category": "music",
+        "content_focus": "arabic",
+        "website": "https://www.anghami.com"
+      },
+      {
+        "id": "chatgpt",
+        "name": "ChatGPT Plus",
+        "category": "ai",
+        "content_focus": "international",
+        "website": "https://chatgpt.com"
+      },
+      {
+        "id": "netflix",
+        "name": "Netflix",
+        "category": "video",
+        "content_focus": "international",
+        "website": "https://www.netflix.com/tn-en/"
+      },
+      {
+        "id": "osn",
+        "name": "OSN+",
+        "category": "video",
+        "content_focus": "mixed",
+        "website": "https://osnplus.com"
+      },
+      {
+        "id": "shahid",
+        "name": "Shahid VIP",
+        "category": "video",
+        "content_focus": "arabic",
+        "website": "https://shahid.mbc.net"
+      },
+      {
+        "id": "spotify",
+        "name": "Spotify Premium",
+        "category": "music",
+        "content_focus": "international",
+        "website": "https://www.spotify.com/tn/premium/"
+      },
+      {
+        "id": "youtube-premium",
+        "name": "YouTube Premium",
+        "category": "video",
+        "content_focus": "mixed",
+        "website": "https://www.youtube.com/premium"
+      }
+    ]
+  },
+  "02 filter plans student": {
+    "request": "GET /api/v2/plans?audience=student",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "58",
+      "x-render-origin-server": "gunicorn",
+      "x-total-count": "2"
+    },
+    "body": [
+      {
+        "id": 4,
+        "service_id": "spotify",
+        "service": "Spotify Premium",
+        "category": "music",
+        "name": "Premium Student",
+        "audience": "student",
+        "seats": 1,
+        "price": 6.5,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.spotify.com/tn-ar/student/",
+        "verified_on": "2026-12-09",
+        "status": "verified",
+        "notes": "Student page; requires an accredited higher-education institution",
+        "price_tnd": 6.5,
+        "monthly_tnd": 6.5,
+        "true_monthly_tnd": 6.5,
+        "per_seat_monthly_tnd": 6.5,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 7,
+        "service_id": "youtube-premium",
+        "service": "YouTube Premium",
+        "category": "video",
+        "name": "Student",
+        "audience": "student",
+        "seats": 1,
+        "price": null,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.youtube.com/premium/student",
+        "verified_on": null,
+        "status": "to_fill",
+        "notes": "Availability of the student plan in Tunisia not confirmed",
+        "price_tnd": null,
+        "monthly_tnd": null,
+        "true_monthly_tnd": null,
+        "per_seat_monthly_tnd": null,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      }
+    ]
+  },
+  "03 paginated plans": {
+    "request": "GET /api/v2/plans?page=1&per_page=5",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "link": "<https://subwise-tn.onrender.com/api/v2/plans?page=2&per_page=5>; rel=\"next\"",
+      "x-page": "1",
+      "x-per-page": "5",
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "59",
+      "x-render-origin-server": "gunicorn",
+      "x-total-count": "21"
+    },
+    "body": [
+      {
+        "id": 4,
+        "service_id": "spotify",
+        "service": "Spotify Premium",
+        "category": "music",
+        "name": "Premium Student",
+        "audience": "student",
+        "seats": 1,
+        "price": 6.5,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.spotify.com/tn-ar/student/",
+        "verified_on": "2026-12-09",
+        "status": "verified",
+        "notes": "Student page; requires an accredited higher-education institution",
+        "price_tnd": 6.5,
+        "monthly_tnd": 6.5,
+        "true_monthly_tnd": 6.5,
+        "per_seat_monthly_tnd": 6.5,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 23,
+        "service_id": "shahid",
+        "service": "Shahid VIP",
+        "category": "video",
+        "name": "VIP 12 months (reseller)",
+        "audience": "individual",
+        "seats": 1,
+        "price": 99.0,
+        "currency": "TND",
+        "period_months": 12,
+        "channel": "reseller",
+        "source_url": "https://barka.tn/marketplace/explore/vip-abonnement-mois",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Marketplace listing (promotional price, regular 119 TND)",
+        "price_tnd": 99.0,
+        "monthly_tnd": 8.25,
+        "true_monthly_tnd": 8.25,
+        "per_seat_monthly_tnd": 8.25,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 24,
+        "service_id": "youtube-premium",
+        "service": "YouTube Premium",
+        "category": "video",
+        "name": "Family 12 months (reseller)",
+        "audience": "family",
+        "seats": 6,
+        "price": 115.0,
+        "currency": "TND",
+        "period_months": 12,
+        "channel": "reseller",
+        "source_url": "https://barka.tn/marketplace/tunisie/youtube-premium/678238cfc8d655e24da6de2e/youtube-premium-family-12-mois/678238cfc8d655e24da6de2e_67ae110658837111ddd05912",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Marketplace listing",
+        "price_tnd": 115.0,
+        "monthly_tnd": 9.58,
+        "true_monthly_tnd": 9.58,
+        "per_seat_monthly_tnd": 1.6,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 25,
+        "service_id": "anghami",
+        "service": "Anghami Plus",
+        "category": "music",
+        "name": "Plus monthly (Ooredoo billing)",
+        "audience": "individual",
+        "seats": 1,
+        "price": 12.0,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "telco",
+        "source_url": "https://support.anghami.com/hc/en-us/articles/360019192419-Subscribe-to-Anghami-via-Ooredoo-Tunisia",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Anghami support page says 12 TND; ooredoo.tn says 10 TND: sources conflict",
+        "price_tnd": 12.0,
+        "monthly_tnd": 12.0,
+        "true_monthly_tnd": 12.0,
+        "per_seat_monthly_tnd": 12.0,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 1,
+        "service_id": "spotify",
+        "service": "Spotify Premium",
+        "category": "music",
+        "name": "Premium Individual",
+        "audience": "individual",
+        "seats": 1,
+        "price": 12.5,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.spotify.com/tn/premium/",
+        "verified_on": "2027-01-01",
+        "status": "verified",
+        "notes": "Billed in TND by Spotify",
+        "price_tnd": 12.5,
+        "monthly_tnd": 12.5,
+        "true_monthly_tnd": 12.5,
+        "per_seat_monthly_tnd": 12.5,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      }
+    ]
+  },
+  "04 compare music services": {
+    "request": "GET /api/v2/compare?services=spotify,anghami,youtube-premium",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {},
+    "body": {
+      "currency": "TND",
+      "fx_fee_rate": 0.03,
+      "rate_source": "Banque Centrale de Tunisie via Frankfurter",
+      "rate_date": "2026-12-30",
+      "rate_type": "official reference rate",
+      "comparison": [
+        {
+          "service_id": "spotify",
+          "service": "Spotify Premium",
+          "cheapest_plan": "Premium Student",
+          "channel": "official",
+          "true_monthly_tnd": 6.5,
+          "uses_cti": false,
+          "status": "verified",
+          "plans_with_price": 4,
+          "plans_missing_price": 0
+        },
+        {
+          "service_id": "youtube-premium",
+          "service": "YouTube Premium",
+          "cheapest_plan": "Family 12 months (reseller)",
+          "channel": "reseller",
+          "true_monthly_tnd": 9.58,
+          "uses_cti": false,
+          "status": "to_verify",
+          "plans_with_price": 3,
+          "plans_missing_price": 1
+        },
+        {
+          "service_id": "anghami",
+          "service": "Anghami Plus",
+          "cheapest_plan": "Plus monthly (Ooredoo billing)",
+          "channel": "telco",
+          "true_monthly_tnd": 12.0,
+          "uses_cti": false,
+          "status": "to_verify",
+          "plans_with_price": 1,
+          "plans_missing_price": 1
+        }
+      ]
+    }
+  },
+  "05 netflix payment routes": {
+    "request": "GET /api/v2/payment-routes/netflix",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "57",
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "service": "Netflix",
+      "rate_source": "Banque Centrale de Tunisie via Frankfurter",
+      "rate_date": "2026-12-30",
+      "rate_type": "official reference rate",
+      "fee_note": "Estimated bank margin and commission on a foreign-currency card payment; real fees depend on the bank.",
+      "routes": [
+        {
+          "route": "card (official, abroad)",
+          "plan": "Basic",
+          "channel": "official",
+          "audience": "individual",
+          "true_monthly_tnd": 12.95,
+          "fx_fee_tnd": 0.38,
+          "uses_cti": true,
+          "needs_international_card": true,
+          "status": "verified",
+          "source_url": "https://www.netflix.com/tn-en/"
+        },
+        {
+          "route": "reseller",
+          "plan": "Essentiel 1 month (reseller)",
+          "channel": "reseller",
+          "audience": "individual",
+          "true_monthly_tnd": 18.0,
+          "fx_fee_tnd": 0.0,
+          "uses_cti": false,
+          "needs_international_card": false,
+          "status": "to_verify",
+          "source_url": "https://netflixtunisie.com.tn/erreurs-paiement-netflix-tunisie-2025"
+        },
+        {
+          "route": "card (official, abroad)",
+          "plan": "Standard",
+          "channel": "official",
+          "audience": "duo",
+          "true_monthly_tnd": 25.93,
+          "fx_fee_tnd": 0.76,
+          "uses_cti": true,
+          "needs_international_card": true,
+          "status": "to_verify",
+          "source_url": "https://worldpriceindex.org/subscriptions/netflix/tunisia"
+        },
+        {
+          "route": "card (official, abroad)",
+          "plan": "Premium",
+          "channel": "official",
+          "audience": "family",
+          "true_monthly_tnd": 32.42,
+          "fx_fee_tnd": 0.94,
+          "uses_cti": true,
+          "needs_international_card": true,
+          "status": "verified",
+          "source_url": "https://www.netflix.com/tn-en/"
+        },
+        {
+          "route": "reseller",
+          "plan": "Standard 12 months (reseller)",
+          "channel": "reseller",
+          "audience": "duo",
+          "true_monthly_tnd": 35.0,
+          "fx_fee_tnd": 0.0,
+          "uses_cti": false,
+          "needs_international_card": false,
+          "status": "to_verify",
+          "source_url": "https://netflixtunisie.com.tn/netflix-tunisia-price-2025/"
+        },
+        {
+          "route": "reseller",
+          "plan": "Premium 12 months (reseller)",
+          "channel": "reseller",
+          "audience": "family",
+          "true_monthly_tnd": 43.33,
+          "fx_fee_tnd": 0.0,
+          "uses_cti": false,
+          "needs_international_card": false,
+          "status": "to_verify",
+          "source_url": "https://netflixtunisie.com.tn/netflix-tunisia-price-2025/"
+        }
+      ]
+    }
+  },
+  "06 recommend budget 40": {
+    "request": "GET /api/v2/recommend?budget=40&audience=student",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "57",
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "budget_tnd": 40.0,
+      "audience": "student",
+      "total_tnd": 14.75,
+      "remaining_tnd": 25.25,
+      "recommendation": [
+        {
+          "category": "video",
+          "service": "Shahid VIP",
+          "plan": "VIP 12 months (reseller)",
+          "plan_id": 23,
+          "monthly_tnd": 8.25,
+          "uses_cti": false,
+          "status": "to_verify"
+        },
+        {
+          "category": "music",
+          "service": "Spotify Premium",
+          "plan": "Premium Student",
+          "plan_id": 4,
+          "monthly_tnd": 6.5,
+          "uses_cti": false,
+          "status": "verified"
+        }
+      ],
+      "not_included": [
+        "ai"
+      ],
+      "method": "cheapest eligible plan per category, in the order requested"
+    }
+  },
+  "07 rates BCT": {
+    "request": "GET /api/v2/rates",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "56",
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "source": "Banque Centrale de Tunisie via Frankfurter",
+      "source_url": "https://frankfurter.dev/providers/bct/",
+      "rate_date": "2026-12-30",
+      "rate_type": "official reference rate",
+      "tnd_per_unit": {
+        "USD": 3.1512,
+        "EUR": 3.3071
+      },
+      "disclaimer": "Reference rates, not the rate a bank applies to a card payment. SubWise adds a separate estimated card fee for foreign-currency payments."
+    }
+  },
+  "08 watch Squid Game": {
+    "request": "GET /api/v2/watch?title=Squid%20Game",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "56",
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "title": "Squid Game",
+      "media_type": "tv",
+      "year": "2021",
+      "poster": "https://image.tmdb.org/t/p/w200/1QdXdRYfktUSONkl1oD5gc6Be0s.jpg",
+      "streaming": [
+        "Netflix"
+      ],
+      "region": "TN",
+      "attribution": "Streaming data by JustWatch via TMDB",
+      "options": [
+        {
+          "provider": "Netflix",
+          "in_subwise": true,
+          "service_id": "netflix",
+          "cheapest_plan": "Basic",
+          "true_monthly_tnd": 12.95
+        }
+      ]
+    }
+  },
+  "09 invalid audience": {
+    "request": "GET /api/v2/plans?audience=xyz",
+    "status": 400,
+    "expected": 400,
+    "pass": true,
+    "headers": {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "55",
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "error": "audience must be one of individual, student, duo, family",
+      "code": "invalid_parameter",
+      "status": 400,
+      "parameter": "audience"
+    }
+  },
+  "10 unknown service": {
+    "request": "GET /api/v2/services/doesnotexist",
+    "status": 404,
+    "expected": 404,
+    "pass": true,
+    "headers": {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "55",
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "error": "service not found",
+      "code": "unknown_service",
+      "status": 404
+    }
+  },
+  "11 register": {
+    "request": "POST /api/v2/auth/register",
+    "status": 201,
+    "expected": [
+      200,
+      201
+    ],
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "user": {
+        "id": 6,
+        "name": "Live Demo",
+        "email": "demo74c97b@test.tn",
+        "role": "user",
+        "cti_allowance": 1000.0
+      },
+      "access_token": "eyJhbGciOiJI…(masked)"
+    }
+  },
+  "12 login": {
+    "request": "POST /api/v2/auth/login",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "access_token": "eyJhbGciOiJI…(masked)",
+      "user": {
+        "id": 6,
+        "name": "Live Demo",
+        "email": "demo74c97b@test.tn",
+        "role": "user",
+        "cti_allowance": 1000.0
+      }
+    }
+  },
+  "13 wallet without token": {
+    "request": "GET /api/v2/me/summary",
+    "status": 401,
+    "expected": 401,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "error": "login required",
+      "code": "token_missing",
+      "status": 401,
+      "detail": "Missing Authorization Header"
+    }
+  },
+  "13b list plans for wallet": {
+    "request": "GET /api/v2/plans?service=spotify",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-ratelimit-limit": "60",
+      "x-ratelimit-remaining": "54",
+      "x-render-origin-server": "gunicorn",
+      "x-total-count": "21"
+    },
+    "body": [
+      {
+        "id": 4,
+        "service_id": "spotify",
+        "service": "Spotify Premium",
+        "category": "music",
+        "name": "Premium Student",
+        "audience": "student",
+        "seats": 1,
+        "price": 6.5,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.spotify.com/tn-ar/student/",
+        "verified_on": "2026-12-09",
+        "status": "verified",
+        "notes": "Student page; requires an accredited higher-education institution",
+        "price_tnd": 6.5,
+        "monthly_tnd": 6.5,
+        "true_monthly_tnd": 6.5,
+        "per_seat_monthly_tnd": 6.5,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 23,
+        "service_id": "shahid",
+        "service": "Shahid VIP",
+        "category": "video",
+        "name": "VIP 12 months (reseller)",
+        "audience": "individual",
+        "seats": 1,
+        "price": 99.0,
+        "currency": "TND",
+        "period_months": 12,
+        "channel": "reseller",
+        "source_url": "https://barka.tn/marketplace/explore/vip-abonnement-mois",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Marketplace listing (promotional price, regular 119 TND)",
+        "price_tnd": 99.0,
+        "monthly_tnd": 8.25,
+        "true_monthly_tnd": 8.25,
+        "per_seat_monthly_tnd": 8.25,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 24,
+        "service_id": "youtube-premium",
+        "service": "YouTube Premium",
+        "category": "video",
+        "name": "Family 12 months (reseller)",
+        "audience": "family",
+        "seats": 6,
+        "price": 115.0,
+        "currency": "TND",
+        "period_months": 12,
+        "channel": "reseller",
+        "source_url": "https://barka.tn/marketplace/tunisie/youtube-premium/678238cfc8d655e24da6de2e/youtube-premium-family-12-mois/678238cfc8d655e24da6de2e_67ae110658837111ddd05912",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Marketplace listing",
+        "price_tnd": 115.0,
+        "monthly_tnd": 9.58,
+        "true_monthly_tnd": 9.58,
+        "per_seat_monthly_tnd": 1.6,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 25,
+        "service_id": "anghami",
+        "service": "Anghami Plus",
+        "category": "music",
+        "name": "Plus monthly (Ooredoo billing)",
+        "audience": "individual",
+        "seats": 1,
+        "price": 12.0,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "telco",
+        "source_url": "https://support.anghami.com/hc/en-us/articles/360019192419-Subscribe-to-Anghami-via-Ooredoo-Tunisia",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Anghami support page says 12 TND; ooredoo.tn says 10 TND: sources conflict",
+        "price_tnd": 12.0,
+        "monthly_tnd": 12.0,
+        "true_monthly_tnd": 12.0,
+        "per_seat_monthly_tnd": 12.0,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 1,
+        "service_id": "spotify",
+        "service": "Spotify Premium",
+        "category": "music",
+        "name": "Premium Individual",
+        "audience": "individual",
+        "seats": 1,
+        "price": 12.5,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.spotify.com/tn/premium/",
+        "verified_on": "2027-01-01",
+        "status": "verified",
+        "notes": "Billed in TND by Spotify",
+        "price_tnd": 12.5,
+        "monthly_tnd": 12.5,
+        "true_monthly_tnd": 12.5,
+        "per_seat_monthly_tnd": 12.5,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 8,
+        "service_id": "netflix",
+        "service": "Netflix",
+        "category": "video",
+        "name": "Basic",
+        "audience": "individual",
+        "seats": 1,
+        "price": 3.99,
+        "currency": "USD",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.netflix.com/tn-en/",
+        "verified_on": "2027-01-01",
+        "status": "verified",
+        "notes": "Official Tunisia page: plans from USD 3.99 to USD 9.99 per month",
+        "price_tnd": 12.57,
+        "monthly_tnd": 12.57,
+        "true_monthly_tnd": 12.95,
+        "per_seat_monthly_tnd": 12.95,
+        "uses_cti": true,
+        "fx_fee_tnd": 0.38,
+        "fx_fee_rate": 0.03,
+        "fee_is_estimate": true
+      },
+      {
+        "id": 5,
+        "service_id": "youtube-premium",
+        "service": "YouTube Premium",
+        "category": "video",
+        "name": "Individual",
+        "audience": "individual",
+        "seats": 1,
+        "price": 15.99,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://ibrahimkamara.com/blog/youtube-premium-prix-avantages-alternatives",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Secondary source; youtube.com/premium shows the price only when signed in from Tunisia",
+        "price_tnd": 15.99,
+        "monthly_tnd": 15.99,
+        "true_monthly_tnd": 15.99,
+        "per_seat_monthly_tnd": 15.99,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 2,
+        "service_id": "spotify",
+        "service": "Spotify Premium",
+        "category": "music",
+        "name": "Premium Duo",
+        "audience": "duo",
+        "seats": 2,
+        "price": 16.5,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.spotify.com/tn/premium/",
+        "verified_on": "2027-01-01",
+        "status": "verified",
+        "notes": null,
+        "price_tnd": 16.5,
+        "monthly_tnd": 16.5,
+        "true_monthly_tnd": 16.5,
+        "per_seat_monthly_tnd": 8.25,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 19,
+        "service_id": "netflix",
+        "service": "Netflix",
+        "category": "video",
+        "name": "Essentiel 1 month (reseller)",
+        "audience": "individual",
+        "seats": 1,
+        "price": 18.0,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "reseller",
+        "source_url": "https://netflixtunisie.com.tn/erreurs-paiement-netflix-tunisie-2025",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Reseller page read through a search snippet; the reseller's pages disagree over time",
+        "price_tnd": 18.0,
+        "monthly_tnd": 18.0,
+        "true_monthly_tnd": 18.0,
+        "per_seat_monthly_tnd": 18.0,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 3,
+        "service_id": "spotify",
+        "service": "Spotify Premium",
+        "category": "music",
+        "name": "Premium Family",
+        "audience": "family",
+        "seats": 6,
+        "price": 19.9,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.spotify.com/tn/premium/",
+        "verified_on": "2027-01-01",
+        "status": "verified",
+        "notes": null,
+        "price_tnd": 19.9,
+        "monthly_tnd": 19.9,
+        "true_monthly_tnd": 19.9,
+        "per_seat_monthly_tnd": 3.32,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 6,
+        "service_id": "youtube-premium",
+        "service": "YouTube Premium",
+        "category": "video",
+        "name": "Family",
+        "audience": "family",
+        "seats": 6,
+        "price": 23.99,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://ibrahimkamara.com/blog/youtube-premium-prix-avantages-alternatives",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Secondary source",
+        "price_tnd": 23.99,
+        "monthly_tnd": 23.99,
+        "true_monthly_tnd": 23.99,
+        "per_seat_monthly_tnd": 4.0,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 22,
+        "service_id": "shahid",
+        "service": "Shahid VIP",
+        "category": "video",
+        "name": "VIP 1 month (reseller)",
+        "audience": "individual",
+        "seats": 1,
+        "price": 25.0,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "reseller",
+        "source_url": "https://amazing.tn/en/p/shahid-vip-mbc",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Reseller listing seen in a search result, paid with D17 / e-DINAR",
+        "price_tnd": 25.0,
+        "monthly_tnd": 25.0,
+        "true_monthly_tnd": 25.0,
+        "per_seat_monthly_tnd": 25.0,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 9,
+        "service_id": "netflix",
+        "service": "Netflix",
+        "category": "video",
+        "name": "Standard",
+        "audience": "duo",
+        "seats": 2,
+        "price": 7.99,
+        "currency": "USD",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://worldpriceindex.org/subscriptions/netflix/tunisia",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Within the official range; exact plan price from a tracker that reads help.netflix.com",
+        "price_tnd": 25.18,
+        "monthly_tnd": 25.18,
+        "true_monthly_tnd": 25.93,
+        "per_seat_monthly_tnd": 12.97,
+        "uses_cti": true,
+        "fx_fee_tnd": 0.76,
+        "fx_fee_rate": 0.03,
+        "fee_is_estimate": true
+      },
+      {
+        "id": 10,
+        "service_id": "netflix",
+        "service": "Netflix",
+        "category": "video",
+        "name": "Premium",
+        "audience": "family",
+        "seats": 4,
+        "price": 9.99,
+        "currency": "USD",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.netflix.com/tn-en/",
+        "verified_on": "2027-01-01",
+        "status": "verified",
+        "notes": "Top of the official range (USD 9.99)",
+        "price_tnd": 31.48,
+        "monthly_tnd": 31.48,
+        "true_monthly_tnd": 32.42,
+        "per_seat_monthly_tnd": 8.11,
+        "uses_cti": true,
+        "fx_fee_tnd": 0.94,
+        "fx_fee_rate": 0.03,
+        "fee_is_estimate": true
+      },
+      {
+        "id": 20,
+        "service_id": "netflix",
+        "service": "Netflix",
+        "category": "video",
+        "name": "Standard 12 months (reseller)",
+        "audience": "duo",
+        "seats": 2,
+        "price": 420.0,
+        "currency": "TND",
+        "period_months": 12,
+        "channel": "reseller",
+        "source_url": "https://netflixtunisie.com.tn/netflix-tunisia-price-2025/",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Reseller page read through a search snippet",
+        "price_tnd": 420.0,
+        "monthly_tnd": 35.0,
+        "true_monthly_tnd": 35.0,
+        "per_seat_monthly_tnd": 17.5,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 15,
+        "service_id": "shahid",
+        "service": "Shahid VIP",
+        "category": "video",
+        "name": "VIP monthly",
+        "audience": "individual",
+        "seats": 1,
+        "price": 11.49,
+        "currency": "USD",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://shahid.mbc.net/en/hub/promo/SHAHID_VIP_GEA",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Official Shahid page, but the region it applies to is not confirmed as Tunisia",
+        "price_tnd": 36.21,
+        "monthly_tnd": 36.21,
+        "true_monthly_tnd": 37.29,
+        "per_seat_monthly_tnd": 37.29,
+        "uses_cti": true,
+        "fx_fee_tnd": 1.09,
+        "fx_fee_rate": 0.03,
+        "fee_is_estimate": true
+      },
+      {
+        "id": 21,
+        "service_id": "netflix",
+        "service": "Netflix",
+        "category": "video",
+        "name": "Premium 12 months (reseller)",
+        "audience": "family",
+        "seats": 4,
+        "price": 520.0,
+        "currency": "TND",
+        "period_months": 12,
+        "channel": "reseller",
+        "source_url": "https://netflixtunisie.com.tn/netflix-tunisia-price-2025/",
+        "verified_on": "2027-01-01",
+        "status": "to_verify",
+        "notes": "Reseller page read through a search snippet",
+        "price_tnd": 520.0,
+        "monthly_tnd": 43.33,
+        "true_monthly_tnd": 43.33,
+        "per_seat_monthly_tnd": 10.83,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 18,
+        "service_id": "chatgpt",
+        "service": "ChatGPT Plus",
+        "category": "ai",
+        "name": "Plus",
+        "audience": "individual",
+        "seats": 1,
+        "price": 20.0,
+        "currency": "USD",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+        "verified_on": "2027-01-01",
+        "status": "verified",
+        "notes": "OpenAI help centre: USD 20/month, billed monthly",
+        "price_tnd": 63.02,
+        "monthly_tnd": 63.02,
+        "true_monthly_tnd": 64.91,
+        "per_seat_monthly_tnd": 64.91,
+        "uses_cti": true,
+        "fx_fee_tnd": 1.89,
+        "fx_fee_rate": 0.03,
+        "fee_is_estimate": true
+      },
+      {
+        "id": 7,
+        "service_id": "youtube-premium",
+        "service": "YouTube Premium",
+        "category": "video",
+        "name": "Student",
+        "audience": "student",
+        "seats": 1,
+        "price": null,
+        "currency": "TND",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.youtube.com/premium/student",
+        "verified_on": null,
+        "status": "to_fill",
+        "notes": "Availability of the student plan in Tunisia not confirmed",
+        "price_tnd": null,
+        "monthly_tnd": null,
+        "true_monthly_tnd": null,
+        "per_seat_monthly_tnd": null,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 26,
+        "service_id": "anghami",
+        "service": "Anghami Plus",
+        "category": "music",
+        "name": "Plus monthly (card)",
+        "audience": "individual",
+        "seats": 1,
+        "price": null,
+        "currency": "USD",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://www.anghami.com",
+        "verified_on": null,
+        "status": "to_fill",
+        "notes": "Card price for Tunisia not published without an account",
+        "price_tnd": null,
+        "monthly_tnd": null,
+        "true_monthly_tnd": null,
+        "per_seat_monthly_tnd": null,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      },
+      {
+        "id": 16,
+        "service_id": "osn",
+        "service": "OSN+",
+        "category": "video",
+        "name": "OSN+ monthly",
+        "audience": "individual",
+        "seats": 1,
+        "price": null,
+        "currency": "USD",
+        "period_months": 1,
+        "channel": "official",
+        "source_url": "https://osnplus.com",
+        "verified_on": null,
+        "status": "to_fill",
+        "notes": "Price for Tunisia not found",
+        "price_tnd": null,
+        "monthly_tnd": null,
+        "true_monthly_tnd": null,
+        "per_seat_monthly_tnd": null,
+        "uses_cti": false,
+        "fx_fee_tnd": 0.0,
+        "fx_fee_rate": null,
+        "fee_is_estimate": false
+      }
+    ]
+  },
+  "14 add subscription": {
+    "request": "POST /api/v2/me/subscriptions",
+    "status": 201,
+    "expected": [
+      200,
+      201
+    ],
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "id": 4,
+      "plan_id": 4,
+      "service": "Spotify Premium",
+      "plan": "Premium Student",
+      "category": "music",
+      "payment_route": "card",
+      "renewal_day": 1,
+      "true_monthly_tnd": 6.5,
+      "uses_cti": false
+    }
+  },
+  "14b wallet summary": {
+    "request": "GET /api/v2/me/summary",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "subscriptions": 1,
+      "monthly_tnd": 6.5,
+      "yearly_tnd": 78.0,
+      "cti": {
+        "allowance_tnd": 1000.0,
+        "yearly_card_spend_tnd": 0.0,
+        "percent_used": 0.0,
+        "months_until_exhausted": null,
+        "level": "ok"
+      },
+      "upcoming_renewals": [
+        {
+          "service": "Spotify Premium",
+          "plan": "Premium Student",
+          "renewal_day": 1,
+          "in_days": 0
+        }
+      ],
+      "savings_tips": []
+    }
+  },
+  "15 admin endpoint as user": {
+    "request": "GET /api/v2/admin/dashboard",
+    "status": 403,
+    "expected": 403,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "error": "admin role required",
+      "code": "admin_required",
+      "status": 403
+    }
+  },
+  "16 create API key": {
+    "request": "POST /api/v2/developer/keys",
+    "status": 201,
+    "expected": 201,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "id": 2,
+      "name": "report demo",
+      "prefix": "sw_J6CgfeJ",
+      "daily_quota": 1000,
+      "usage_today": 0,
+      "total_requests": 0,
+      "created_at": "2027-01-01T17:44:56.575643",
+      "last_used_at": null,
+      "revoked": false,
+      "api_key": "sw_J6CgfeJm4…(masked)",
+      "usage": "Send it in the X-API-Key header on public endpoints (/services, /plans, /compare...)"
+    }
+  },
+  "16b catalog with API key": {
+    "request": "GET /api/v2/services",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-quota-remaining": "999",
+      "x-ratelimit-limit": "300",
+      "x-ratelimit-remaining": "299",
+      "x-render-origin-server": "gunicorn",
+      "x-total-count": "7"
+    },
+    "body": [
+      {
+        "id": "anghami",
+        "name": "Anghami Plus",
+        "category": "music",
+        "content_focus": "arabic",
+        "website": "https://www.anghami.com"
+      },
+      {
+        "id": "chatgpt",
+        "name": "ChatGPT Plus",
+        "category": "ai",
+        "content_focus": "international",
+        "website": "https://chatgpt.com"
+      },
+      {
+        "id": "netflix",
+        "name": "Netflix",
+        "category": "video",
+        "content_focus": "international",
+        "website": "https://www.netflix.com/tn-en/"
+      },
+      {
+        "id": "osn",
+        "name": "OSN+",
+        "category": "video",
+        "content_focus": "mixed",
+        "website": "https://osnplus.com"
+      },
+      {
+        "id": "shahid",
+        "name": "Shahid VIP",
+        "category": "video",
+        "content_focus": "arabic",
+        "website": "https://shahid.mbc.net"
+      },
+      {
+        "id": "spotify",
+        "name": "Spotify Premium",
+        "category": "music",
+        "content_focus": "international",
+        "website": "https://www.spotify.com/tn/premium/"
+      },
+      {
+        "id": "youtube-premium",
+        "name": "YouTube Premium",
+        "category": "video",
+        "content_focus": "mixed",
+        "website": "https://www.youtube.com/premium"
+      }
+    ]
+  },
+  "16c key refused on personal data": {
+    "request": "GET /api/v2/me/summary",
+    "status": 403,
+    "expected": 403,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "error": "API keys give access to public pricing data only; personal and admin endpoints require a user login (JWT).",
+      "code": "api_key_not_allowed",
+      "status": 403
+    }
+  },
+  "16d invalid key": {
+    "request": "GET /api/v2/services",
+    "status": 401,
+    "expected": 401,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "error": "invalid or revoked API key",
+      "code": "invalid_api_key",
+      "status": 401
+    }
+  },
+  "16e list keys (no raw key)": {
+    "request": "GET /api/v2/developer/keys",
+    "status": 200,
+    "expected": 200,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": [
+      {
+        "id": 2,
+        "name": "report demo",
+        "prefix": "sw_J6CgfeJ",
+        "daily_quota": 1000,
+        "usage_today": 1,
+        "total_requests": 1,
+        "created_at": "2027-01-01T17:44:56.575643",
+        "last_used_at": "2027-01-01T17:44:56.748038",
+        "revoked": false
+      }
+    ]
+  },
+  "16f revoke key": {
+    "request": "DELETE /api/v2/developer/keys/2",
+    "status": 204,
+    "expected": 204,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": null
+  },
+  "16g revoked key rejected": {
+    "request": "GET /api/v2/services",
+    "status": 401,
+    "expected": 401,
+    "pass": true,
+    "headers": {
+      "x-render-origin-server": "gunicorn"
+    },
+    "body": {
+      "error": "invalid or revoked API key",
+      "code": "invalid_api_key",
+      "status": 401
+    }
+  },
+  "17 anonymous rate limit": {
+    "request": "GET /api/v2/plans x up to 140",
+    "status_codes_count": {
+      "200": 96,
+      "429": 1
+    },
+    "first_429_at": 97,
+    "last_headers": {
+      "retry-after": "37"
+    },
+    "body": {
+      "error": "too many anonymous requests; use an API key for higher limits",
+      "code": "rate_limited",
+      "status": 429,
+      "retry_after": 37
+    },
+    "pass": true
+  }
+}
