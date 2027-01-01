@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubWise TN — the real cost of your subscriptions in Tunisia</title>
+<style>
+  :root{--ink:#16181d;--muted:#667085;--line:#e4e7ec;--bg:#f7f7f5;--card:#fff;--accent:#c8102e;--accent-soft:#fdecee;--ok:#12805c;--warn:#b54708;--bad:#b42318;--radius:12px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:var(--ink);color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+  .logo{font-weight:800;font-size:20px;letter-spacing:-.3px}.logo span{color:var(--accent)}
+  .who{font-size:14px;display:flex;gap:10px;align-items:center}
+  .hero{padding:28px 0 34px}.hero h1{margin:0 0 8px;font-size:30px;letter-spacing:-.5px}
+  .hero p{margin:0;color:#c9ccd3;max-width:680px}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:-20px}
+  nav button{border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:999px;cursor:pointer;font-size:14px;color:var(--ink)}
+  nav button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  main{padding:22px 0 60px}
+  section{display:none}section.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:19px}.card .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  input,select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;min-width:150px;background:#fff}
+  button.go{background:var(--ink);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+  button.ghost{background:transparent;border:1px solid var(--line);padding:6px 10px;border-radius:8px;cursor:pointer;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+  th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:8px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+  td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+  .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#f2f4f7;color:var(--muted)}
+  .pill.cti{background:var(--accent-soft);color:var(--accent)}.pill.ok{background:#e7f6ef;color:var(--ok)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:6px}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:14px}.kpi b{display:block;font-size:24px;letter-spacing:-.5px}.kpi small{color:var(--muted)}
+  .bar{height:10px;background:#f2f4f7;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ok)}
+  .bar.warning i{background:var(--warn)}.bar.exceeded i{background:var(--bad)}
+  .msg{margin-top:12px;font-size:14px;color:var(--muted)}.msg.err{color:var(--bad)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .poster{display:flex;gap:16px;align-items:flex-start;margin-top:14px}.poster img{width:92px;border-radius:8px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo">Sub<span>Wise</span> TN</div>
+      <div class="who" id="who"></div>
+    </div>
+    <div class="hero">
+      <h1>What do your subscriptions really cost in Tunisia?</h1>
+      <p>Prices in dinars, bank fees included, your international card (CTI) allowance tracked, and the cheapest way to pay: card, reseller or telco bundle.</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav id="tabs">
+    <button data-tab="compare" class="active">Compare</button>
+    <button data-tab="routes">Ways to pay</button>
+    <button data-tab="recommend">Budget planner</button>
+    <button data-tab="watch">Where to watch</button>
+    <button data-tab="wallet">My wallet</button>
+    <button data-tab="groups">Split with friends</button>
+    <button data-tab="report">Report a price</button>
+    <button data-tab="admin" id="adminTab" style="display:none">Admin</button>
+    <button data-tab="account" id="accountTab">Login</button>
+  </nav>
+
+  <main>
+    <!-- COMPARE -->
+    <section id="compare" class="active">
+      <div class="card">
+        <h2>All plans, cheapest first</h2>
+        <p class="sub">True monthly cost = price in TND + estimated bank fee when paid abroad by card.</p>
+        <div class="row">
+          <label>Category<select id="c-cat"><option value="">All</option><option>video</option><option>music</option><option>ai</option></select></label>
+          <label>For<select id="c-aud"><option value="">Everyone</option><option>individual</option><option>student</option><option>duo</option><option>family</option></select></label>
+          <label>Max per month (TND)<input id="c-max" type="number" placeholder="e.g. 20"></label>
+          <button class="go" onclick="loadPlans()">Show</button>
+        </div>
+        <div id="c-out"></div>
+      </div>
+      <div class="card"><h2>Market overview</h2><p class="sub">Live from the API: min, average and max true monthly cost per category.</p><div id="stats"></div></div>
+    </section>
+
+    <!-- PAYMENT ROUTES -->
+    <section id="routes">
+      <div class="card">
+        <h2>Every way to pay for one service</h2>
+        <p class="sub">Official site by card, local reseller, or a telco bundle: which is cheapest, and which uses your CTI allowance?</p>
+        <div class="row"><label>Service<select id="r-svc"></select></label><button class="go" onclick="loadRoutes()">Compare ways to pay</button></div>
+        <div id="r-out"></div>
+      </div>
+    </section>
+
+    <!-- RECOMMEND -->
+    <section id="recommend">
+      <div class="card">
+        <h2>Budget planner</h2>
+        <p class="sub">Tell us your monthly budget, we build the best combination.</p>
+        <div class="row">
+          <label>Budget (TND / month)<input id="b-budget" type="number" value="40"></label>
+          <label>I am<select id="b-aud"><option>student</option><option>individual</option><option>duo</option><option>family</option></select></label>
+          <label>I want<select id="b-cats"><option value="video,music">Video + music</option><option value="video,music,ai">Video + music + AI</option><option value="music">Music only</option><option value="video">Video only</option></select></label>
+          <label>Content<select id="b-focus"><option value="">Any</option><option value="arabic">Arabic</option><option value="international">International</option></select></label>
+          <label>Payment<select id="b-cti"><option value="false">Any</option><option value="true">No international card</option></select></label>
+          <button class="go" onclick="recommend()">Plan my budget</button>
+        </div>
+        <div id="b-out"></div>
+      </div>
+    </section>
+
+    <!-- WATCH -->
+    <section id="watch">
+      <div class="card">
+        <h2>Where can I watch it in Tunisia?</h2>
+        <p class="sub">Type a movie or series: we find which platforms carry it in Tunisia and the cheapest one to subscribe to.</p>
+        <div class="row"><label>Title<input id="w-title" placeholder="e.g. Squid Game" style="min-width:260px"></label><button class="go" onclick="watch()">Search</button></div>
+        <div id="w-out"></div>
+      </div>
+    </section>
+
+    <!-- WALLET -->
+    <section id="wallet">
+      <div id="wallet-locked" class="card"><h2>My wallet</h2><p class="sub">Log in to track your subscriptions, your monthly spend and your CTI allowance.</p></div>
+      <div id="wallet-open" style="display:none">
+        <div class="card"><h2>My dashboard</h2><div id="sum"></div></div>
+        <div class="grid2">
+          <div class="card">
+            <h2>Add a subscription</h2>
+            <div class="row" style="flex-direction:column;align-items:stretch">
+              <label>Plan<select id="s-plan"></select></label>
+              <label>How I pay<select id="s-route"><option value="card">Card (official site)</option><option value="reseller">Local reseller</option><option value="telco">Telco bundle</option></select></label>
+              <label>Renews on day<input id="s-day" type="number" min="1" max="28" value="1"></label>
+              <button class="go" onclick="addSub()">Add</button>
+            </div>
+          </div>
+          <div class="card"><h2>My subscriptions</h2><div id="subs"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROUPS -->
+    <section id="groups">
+      <div id="groups-locked" class="card"><h2>Split with friends</h2><p class="sub">Log in to share a duo or family plan and split the bill.</p></div>
+      <div id="groups-open" style="display:none">
+        <div class="grid2">
+          <div class="card"><h2>Create a group</h2>
+            <div class="row" style="flex-direction:column;align-items:stretch">
+              <label>Group name<input id="g-name" placeholder="TBS friends"></label>
+              <label>Shared plan<select id="g-plan"></select></label>
+              <button class="go" onclick="createGroup()">Create</button>
+            </div></div>
+          <div class="card"><h2>Join a group</h2>
+            <div class="row" style="flex-direction:column;align-items:stretch">
+              <label>Invite code<input id="g-code" placeholder="a1b2c3d4"></label>
+              <button class="go" onclick="joinGroup()">Join</button>
+            </div></div>
+        </div>
+        <div class="card"><h2>My groups</h2><div id="g-out"></div></div>
+      </div>
+    </section>
+
+    <!-- REPORT -->
+    <section id="report">
+      <div class="card">
+        <h2>Saw a new price? Tell us.</h2>
+        <p class="sub">Reports are checked by an admin before the price is updated. This is how SubWise stays up to date.</p>
+        <div class="row">
+          <label>Plan<select id="p-plan"></select></label>
+          <label>New price<input id="p-price" type="number" step="0.01"></label>
+          <label>Currency<select id="p-cur"><option>TND</option><option>USD</option><option>EUR</option></select></label>
+          <label>Proof (link)<input id="p-url" placeholder="https://..."></label>
+          <button class="go" onclick="report()">Send report</button>
+        </div>
+        <div id="p-out"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="admin">
+      <div class="card"><h2>Back-office</h2><div id="a-dash"></div></div>
+      <div class="card"><h2>Pending price reports</h2><div id="a-reports"></div></div>
+    </section>
+
+    <!-- ACCOUNT -->
+    <section id="account">
+      <div class="grid2">
+        <div class="card"><h2>Login</h2>
+          <div class="row" style="flex-direction:column;align-items:stretch">
+            <label>Email<input id="l-email" value="demo@subwise.tn"></label>
+            <label>Password<input id="l-pass" type="password" value="Demo123!"></label>
+            <button class="go" onclick="login()">Login</button>
+          </div><div id="l-out"></div></div>
+        <div class="card"><h2>Create an account</h2>
+          <div class="row" style="flex-direction:column;align-items:stretch">
+            <label>Name<input id="u-name"></label>
+            <label>Email<input id="u-email"></label>
+            <label>Password (8+ characters)<input id="u-pass" type="password"></label>
+            <button class="go" onclick="register()">Sign up</button>
+          </div><div id="u-out"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<footer>SubWise TN · API docs at <a href="/apidocs/">/apidocs</a> · Exchange rates: open.er-api.com · Streaming data by JustWatch via TMDB</footer>
+
+<script>
+const API = "/api/v2";
+let TOKEN = null, USER = null, PLANS = [];
+try { TOKEN = localStorage.getItem("sw_token"); USER = JSON.parse(localStorage.getItem("sw_user") || "null"); } catch (e) {}
+
+const $ = id => document.getElementById(id);
+const tnd = v => v == null ? "<span class='pill'>price missing</span>" : v.toFixed(2) + " TND";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+
+async function call(path, opts = {}) {
+  const headers = {"Content-Type": "application/json"};
+  if (TOKEN) headers.Authorization = "Bearer " + TOKEN;
+  const res = await fetch(API + path, {...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined});
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "error " + res.status);
+  return data;
+}
+function msg(el, text, err) { $(el).innerHTML = `<div class="msg ${err ? "err" : ""}">${esc(text)}</div>`; }
+
+// ---------- tabs
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll("section").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); $(b.dataset.tab).classList.add("active");
+  ({wallet: loadWallet, groups: loadGroups, admin: loadAdmin})[b.dataset.tab]?.();
+});
+
+// ---------- auth
+function setSession(token, user) {
+  TOKEN = token; USER = user;
+  try { token ? (localStorage.setItem("sw_token", token), localStorage.setItem("sw_user", JSON.stringify(user)))
+              : (localStorage.removeItem("sw_token"), localStorage.removeItem("sw_user")); } catch (e) {}
+  renderWho();
+}
+function renderWho() {
+  $("who").innerHTML = USER ? `${esc(USER.name)} <span class="pill">${USER.role}</span> <button class="ghost" style="color:#fff" onclick="setSession(null,null)">Logout</button>` : "";
+  $("adminTab").style.display = USER?.role === "admin" ? "" : "none";
+  $("accountTab").style.display = USER ? "none" : "";
+  ["wallet", "groups"].forEach(s => { $(s + "-locked").style.display = USER ? "none" : ""; $(s + "-open").style.display = USER ? "" : "none"; });
+}
+async function login() {
+  try { const r = await call("/auth/login", {method: "POST", body: {email: $("l-email").value, password: $("l-pass").value}});
+        setSession(r.access_token, r.user); msg("l-out", "Welcome " + r.user.name + "! Open 'My wallet'."); }
+  catch (e) { msg("l-out", e.message, true); }
+}
+async function register() {
+  try { const r = await call("/auth/register", {method: "POST", body: {name: $("u-name").value, email: $("u-email").value, password: $("u-pass").value}});
+        setSession(r.access_token, r.user); msg("u-out", "Account created, you are logged in."); }
+  catch (e) { msg("u-out", e.message, true); }
+}
+
+// ---------- compare
+async function loadPlans() {
+  const q = new URLSearchParams();
+  if ($("c-cat").value) q.set("category", $("c-cat").value);
+  if ($("c-aud").value) q.set("audience", $("c-aud").value);
+  if ($("c-max").value) q.set("max_monthly", $("c-max").value);
+  const plans = await call("/plans?" + q);
+  $("c-out").innerHTML = `<table><tr><th>Service</th><th>Plan</th><th>Channel</th><th class="num">Sticker price</th><th class="num">True / month</th><th class="num">Per person</th><th>Data</th></tr>` +
+    plans.map(p => `<tr><td><b>${esc(p.service)}</b></td><td>${esc(p.name)} <span class="pill">${p.audience}</span></td>
+      <td>${p.channel}${p.uses_cti ? ' <span class="pill cti">uses CTI</span>' : ""}</td>
+      <td class="num">${p.price == null ? "—" : p.price + " " + p.currency}</td><td class="num"><b>${tnd(p.true_monthly_tnd)}</b></td>
+      <td class="num">${p.seats > 1 ? tnd(p.per_seat_monthly_tnd) : "—"}</td>
+      <td><span class="pill ${p.status === "verified" ? "ok" : ""}">${p.status.replace("_", " ")}</span></td></tr>`).join("") + "</table>";
+}
+async function loadStats() {
+  const s = await call("/stats");
+  $("stats").innerHTML = `<div class="kpis">` + Object.entries(s.categories).map(([k, v]) =>
+    `<div class="kpi"><small>${k}</small><b>${v.avg_tnd.toFixed(1)} TND</b><small>avg · ${v.min_tnd}–${v.max_tnd} TND · ${v.plans} plans</small></div>`).join("") +
+    `<div class="kpi"><small>data quality</small><b>${s.data_quality.verified}/${Object.values(s.data_quality).reduce((a, b) => a + b, 0)}</b><small>plans verified</small></div></div>`;
+}
+
+// ---------- routes
+async function loadRoutes() {
+  const r = await call("/payment-routes/" + $("r-svc").value);
+  if (!r.routes.length) return msg("r-out", "No prices yet for this service. Report one!");
+  const best = r.routes[0];
+  $("r-out").innerHTML = `<p class="msg">Cheapest way: <b>${esc(best.route)}</b> at <b>${tnd(best.true_monthly_tnd)}</b>/month.</p>
+   <table><tr><th>Way to pay</th><th>Plan</th><th class="num">True / month</th><th class="num">Bank fee</th><th>International card?</th></tr>` +
+    r.routes.map(x => `<tr><td>${esc(x.route)}</td><td>${esc(x.plan)}${x.note ? "<br><small>" + esc(x.note) + "</small>" : ""}</td>
+     <td class="num"><b>${tnd(x.true_monthly_tnd)}</b></td><td class="num">${x.fx_fee_tnd ? x.fx_fee_tnd.toFixed(2) : "—"}</td>
+     <td>${x.needs_international_card ? '<span class="pill cti">yes, uses CTI</span>' : '<span class="pill ok">no</span>'}</td></tr>`).join("") + "</table>";
+}
+
+// ---------- recommend
+async function recommend() {
+  const q = new URLSearchParams({budget: $("b-budget").value, audience: $("b-aud").value, categories: $("b-cats").value, avoid_cti: $("b-cti").value});
+  if ($("b-focus").value) q.set("focus", $("b-focus").value);
+  try {
+    const r = await call("/recommend?" + q);
+    $("b-out").innerHTML = `<div class="kpis"><div class="kpi"><small>total</small><b>${r.total_tnd.toFixed(2)} TND</b></div>
+      <div class="kpi"><small>left in budget</small><b>${r.remaining_tnd.toFixed(2)} TND</b></div></div>
+      <table><tr><th>Category</th><th>Service</th><th>Plan</th><th class="num">Per month</th></tr>` +
+      r.recommendation.map(x => `<tr><td>${x.category}</td><td><b>${esc(x.service)}</b></td><td>${esc(x.plan)}${x.uses_cti ? ' <span class="pill cti">uses CTI</span>' : ""}</td><td class="num">${tnd(x.monthly_tnd)}</td></tr>`).join("") +
+      "</table>" + (r.not_included.length ? `<p class="msg">Not affordable with this budget: ${r.not_included.join(", ")}</p>` : "");
+  } catch (e) { msg("b-out", e.message, true); }
+}
+
+// ---------- watch
+async function watch() {
+  try {
+    const r = await call("/watch?title=" + encodeURIComponent($("w-title").value));
+    $("w-out").innerHTML = `<div class="poster">${r.poster ? `<img src="${r.poster}" alt="">` : ""}<div>
+      <h3 style="margin:0">${esc(r.title)} <small style="color:var(--muted)">${r.year} · ${r.media_type}</small></h3>
+      ${r.options.length ? `<table><tr><th>Platform in Tunisia</th><th>Cheapest plan</th><th class="num">True / month</th></tr>` +
+        r.options.map(o => `<tr><td><b>${esc(o.provider)}</b></td><td>${o.in_subwise ? esc(o.cheapest_plan || "price missing") : "<span class='pill'>not tracked yet</span>"}</td><td class="num">${o.in_subwise ? tnd(o.true_monthly_tnd) : "—"}</td></tr>`).join("") + "</table>"
+        : "<p class='msg'>Not available on a streaming subscription in Tunisia.</p>"}
+      <p class="msg">${esc(r.attribution)}</p></div></div>`;
+  } catch (e) { msg("w-out", e.message, true); }
+}
+
+// ---------- wallet
+async function loadWallet() {
+  if (!USER) return;
+  const [s, subs] = await Promise.all([call("/me/summary"), call("/me/subscriptions")]);
+  const c = s.cti, pct = Math.min(c.percent_used || 0, 100);
+  $("sum").innerHTML = `<div class="kpis">
+    <div class="kpi"><small>per month</small><b>${s.monthly_tnd.toFixed(2)} TND</b></div>
+    <div class="kpi"><small>per year</small><b>${s.yearly_tnd.toFixed(2)} TND</b></div>
+    <div class="kpi"><small>CTI allowance used / year</small><b>${c.percent_used ?? 0}%</b>
+      <div class="bar ${c.level}"><i style="width:${pct}%"></i></div><small>${c.yearly_card_spend_tnd} of ${c.allowance_tnd} TND${c.months_until_exhausted ? " · lasts " + c.months_until_exhausted + " months" : ""}</small></div></div>
+    ${s.upcoming_renewals.length ? `<p class="msg">Next renewal: <b>${esc(s.upcoming_renewals[0].service)}</b> in ${s.upcoming_renewals[0].in_days} days.</p>` : ""}
+    ${s.savings_tips.map(t => `<p class="msg">Tip: instead of ${esc(t.instead_of)}, ${esc(t.consider)} saves <b>${t.save_monthly_tnd} TND</b>/month.</p>`).join("")}`;
+  $("subs").innerHTML = subs.length ? `<table><tr><th>Service</th><th>Pay by</th><th class="num">/ month</th><th></th></tr>` +
+    subs.map(x => `<tr><td><b>${esc(x.service)}</b><br><small>${esc(x.plan)}</small></td><td>${x.payment_route}${x.uses_cti ? ' <span class="pill cti">CTI</span>' : ""}</td><td class="num">${tnd(x.true_monthly_tnd)}</td>
+     <td><button class="ghost" onclick="delSub(${x.id})">Remove</button></td></tr>`).join("") + "</table>" : "<p class='msg'>No subscriptions yet.</p>";
+}
+async function addSub() {
+  try { await call("/me/subscriptions", {method: "POST", body: {plan_id: +$("s-plan").value, payment_route: $("s-route").value, renewal_day: +$("s-day").value}}); loadWallet(); }
+  catch (e) { alertMsg(e); }
+}
+async function delSub(id) { await call("/me/subscriptions/" + id, {method: "DELETE"}); loadWallet(); }
+function alertMsg(e) { $("sum").insertAdjacentHTML("afterbegin", `<div class="msg err">${esc(e.message)}</div>`); }
+
+// ---------- groups
+async function loadGroups() {
+  if (!USER) return;
+  const gs = await call("/groups");
+  $("g-out").innerHTML = gs.length ? `<table><tr><th>Group</th><th>Plan</th><th>Members</th><th class="num">Each pays</th><th>Invite code</th><th></th></tr>` +
+    gs.map(g => `<tr><td><b>${esc(g.name)}</b></td><td>${esc(g.plan)}</td><td>${g.members.map(esc).join(", ")}<br><small>${g.free_seats} free seat(s)</small></td>
+     <td class="num"><b>${tnd(g.each_pays_monthly_tnd)}</b><br><small>${tnd(g.if_full_each_pays_tnd)} if full</small></td><td><code>${g.invite_code}</code></td>
+     <td><button class="ghost" onclick="leaveGroup(${g.id})">Leave</button></td></tr>`).join("") + "</table>" : "<p class='msg'>You are not in any group yet.</p>";
+}
+async function createGroup() { try { await call("/groups", {method: "POST", body: {name: $("g-name").value, plan_id: +$("g-plan").value}}); loadGroups(); } catch (e) { msg("g-out", e.message, true); } }
+async function joinGroup() { try { await call("/groups/join", {method: "POST", body: {invite_code: $("g-code").value.trim()}}); loadGroups(); } catch (e) { msg("g-out", e.message, true); } }
+async function leaveGroup(id) { await call(`/groups/${id}/leave`, {method: "DELETE"}); loadGroups(); }
+
+// ---------- report
+async function report() {
+  if (!USER) return msg("p-out", "Please log in first.", true);
+  try { await call("/reports", {method: "POST", body: {plan_id: +$("p-plan").value, reported_price: +$("p-price").value, currency: $("p-cur").value, evidence_url: $("p-url").value}});
+        msg("p-out", "Thanks! An admin will review your report."); }
+  catch (e) { msg("p-out", e.message, true); }
+}
+
+// ---------- admin
+async function loadAdmin() {
+  const [d, reps] = await Promise.all([call("/admin/dashboard"), call("/admin/reports")]);
+  $("a-dash").innerHTML = `<div class="kpis">` + Object.entries(d).map(([k, v]) => `<div class="kpi"><small>${k.replaceAll("_", " ")}</small><b>${v}</b></div>`).join("") + "</div>";
+  $("a-reports").innerHTML = reps.length ? `<table><tr><th>Plan</th><th class="num">Current</th><th class="num">Reported</th><th>By</th><th>Proof</th><th></th></tr>` +
+    reps.map(r => `<tr><td>${esc(r.plan)}</td><td class="num">${r.current_price ?? "—"}</td><td class="num"><b>${r.reported_price} ${r.currency}</b></td><td>${esc(r.reported_by)}</td>
+     <td>${r.evidence_url ? `<a href="${esc(r.evidence_url)}" target="_blank" rel="noopener">link</a>` : "—"}</td>
+     <td><button class="ghost" onclick="review(${r.id},'approve')">Approve</button> <button class="ghost" onclick="review(${r.id},'reject')">Reject</button></td></tr>`).join("") + "</table>" : "<p class='msg'>No pending reports.</p>";
+}
+async function review(id, action) { await call(`/admin/reports/${id}/${action}`, {method: "POST"}); loadAdmin(); loadPlans(); }
+
+// ---------- init
+(async function init() {
+  renderWho();
+  const [services, plans] = await Promise.all([call("/services"), call("/plans?sort=name")]);
+  PLANS = plans;
+  $("r-svc").innerHTML = services.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  const opt = p => `<option value="${p.id}">${esc(p.service)} — ${esc(p.name)}${p.true_monthly_tnd != null ? " (" + p.true_monthly_tnd + " TND)" : ""}</option>`;
+  $("s-plan").innerHTML = plans.map(opt).join("");
+  $("p-plan").innerHTML = plans.map(opt).join("");
+  $("g-plan").innerHTML = plans.filter(p => p.seats > 1).map(opt).join("");
+  loadPlans(); loadStats();
+})();
+</script>
+</body>
+</html>
