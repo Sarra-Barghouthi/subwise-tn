@@ -4,7 +4,7 @@ from flask_jwt_extended import jwt_required
 
 from ..extensions import db
 from ..models import Plan, PriceReport
-from .utils import body, current_user_id, error
+from .utils import paginate, body, current_user_id, error
 
 bp = Blueprint("reports", __name__)
 
@@ -57,4 +57,4 @@ def my_reports():
       200: {description: My reports}
     """
     rows = PriceReport.query.filter_by(user_id=current_user_id()).order_by(PriceReport.created_at.desc())
-    return jsonify([r.to_dict() for r in rows])
+    return paginate([r.to_dict() for r in rows])

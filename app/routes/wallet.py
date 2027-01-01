@@ -64,7 +64,7 @@ def add_mine():
     data = body()
     plan = db.session.get(Plan, data.get("plan_id") or 0)
     if not plan:
-        return error("unknown plan_id", 400)
+        return error("unknown plan_id", 400, "unknown_plan")
     route = data.get("payment_route", "card")
     day = int(data.get("renewal_day", 1))
     if route not in ROUTES or not 1 <= day <= 28:
@@ -98,7 +98,7 @@ def update_mine(sub_id):
     """
     s = _mine(sub_id)
     if not s:
-        return error("subscription not found", 404)
+        return error("subscription not found", 404, "unknown_subscription")
     data = body()
     if "payment_route" in data:
         if data["payment_route"] not in ROUTES:
@@ -127,7 +127,7 @@ def delete_mine(sub_id):
     """
     s = _mine(sub_id)
     if not s:
-        return error("subscription not found", 404)
+        return error("subscription not found", 404, "unknown_subscription")
     db.session.delete(s)
     db.session.commit()
     return "", 204
@@ -141,7 +141,8 @@ def summary():
     tags: [Wallet]
     security: [{Bearer: []}]
     responses:
-      200: {description: Spending summary}
+      200: {description: Spending summary, schema: {$ref: '#/definitions/Summary'}}
+      401: {description: Missing or invalid token, schema: {$ref: '#/definitions/Error'}}
     """
     user = db.session.get(User, current_user_id())
     subs = UserSubscription.query.filter_by(user_id=user.id).all()

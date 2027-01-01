@@ -5,7 +5,7 @@ from ..extensions import db
 from ..models import Bundle, Plan, Service
 from ..services.exchange import to_tnd
 from ..services.pricing import plan_to_dict
-from .utils import error
+from .utils import error, paginate
 
 bp = Blueprint("catalog", __name__)
 
@@ -18,14 +18,15 @@ def list_services():
     parameters:
       - {in: query, name: category, type: string, enum: [video, music, ai]}
       - {in: query, name: content_focus, type: string, enum: [arabic, international, mixed]}
+    security: [{}, {ApiKey: []}]
     responses:
-      200: {description: List of services}
+      200: {description: List of services, schema: {type: array, items: {$ref: '#/definitions/Service'}}}
     """
     q = Service.query
     for field in ("category", "content_focus"):
         if request.args.get(field):
             q = q.filter(getattr(Service, field) == request.args[field])
-    return jsonify([s.to_dict() for s in q.order_by(Service.name)])
+    return paginate([s.to_dict() for s in q.order_by(Service.name)])
 
 
 @bp.get("/services/<service_id>")
@@ -37,11 +38,12 @@ def get_service(service_id):
       - {in: path, name: service_id, type: string, required: true, example: spotify}
     responses:
       200: {description: Service + plans}
-      404: {description: Not found}
+      404: {description: Not found, schema: {$ref: '#/definitions/Error'}}
+    security: [{}, {ApiKey: []}]
     """
     s = db.session.get(Service, service_id)
     if not s:
-        return error("service not found", 404)
+        return error("service not found", 404, "unknown_service")
     return jsonify(dict(s.to_dict(), plans=[plan_to_dict(p) for p in s.plans]))
 
 
@@ -58,9 +60,21 @@ def list_plans():
       - {in: query, name: status, type: string, enum: [verified, to_verify, to_fill]}
       - {in: query, name: max_monthly, type: number, description: max true monthly cost in TND}
       - {in: query, name: sort, type: string, enum: [price, name], default: price}
+      - {in: query, name: page, type: integer, description: optional page number}
+      - {in: query, name: per_page, type: integer, description: 'items per page (max 100)'}
+    security: [{}, {ApiKey: []}]
     responses:
-      200: {description: List of plans}
+      200:
+        description: Plans with their true cost, cheapest first. Header X-Total-Count gives the total.
+        schema: {type: array, items: {$ref: '#/definitions/Plan'}}
+      400: {description: Invalid filter, schema: {$ref: '#/definitions/Error'}}
     """
+    allowed = {"audience": ("individual", "student", "duo", "family"), "channel": ("official", "reseller", "telco"),
+               "status": ("verified", "to_verify", "to_fill"), "category": ("video", "music", "ai")}
+    for field, values in allowed.items():
+        v = request.args.get(field)
+        if v and v not in values:
+            return error(f"{field} must be one of {', '.join(values)}", 400, "invalid_parameter", parameter=field)
     q = Plan.query.join(Service)
     for field in ("service_id", "audience", "channel", "status"):
         if request.args.get(field):
@@ -75,7 +89,7 @@ def list_plans():
         plans.sort(key=lambda p: (p["true_monthly_tnd"] is None, p["true_monthly_tnd"] or 0))
     else:
         plans.sort(key=lambda p: (p["service"], p["name"]))
-    return jsonify(plans)
+    return paginate(plans)
 
 
 @bp.get("/plans/<int:plan_id>")
@@ -86,11 +100,12 @@ def get_plan(plan_id):
     parameters:
       - {in: path, name: plan_id, type: integer, required: true}
     responses:
-      200: {description: Plan}
-      404: {description: Not found}
+      200: {description: Plan, schema: {$ref: '#/definitions/Plan'}}
+      404: {description: Not found, schema: {$ref: '#/definitions/Error'}}
+    security: [{}, {ApiKey: []}]
     """
     p = db.session.get(Plan, plan_id)
-    return jsonify(plan_to_dict(p)) if p else error("plan not found", 404)
+    return jsonify(plan_to_dict(p)) if p else error("plan not found", 404, "unknown_plan")
 
 
 @bp.get("/plans/<int:plan_id>/history")
@@ -106,7 +121,7 @@ def plan_history(plan_id):
     """
     p = db.session.get(Plan, plan_id)
     if not p:
-        return error("plan not found", 404)
+        return error("plan not found", 404, "unknown_plan")
     return jsonify({"plan": f"{p.service.name} - {p.name}", "history": [h.to_dict() for h in p.history]})
 
 

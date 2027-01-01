@@ -7,7 +7,7 @@ from flask_jwt_extended import get_jwt_identity
 from ..extensions import db
 from ..models import Plan, PriceHistory, PriceReport, Service, User, UserSubscription
 from ..services.pricing import plan_to_dict
-from .utils import admin_required, body, error
+from .utils import paginate, admin_required, body, error
 
 bp = Blueprint("admin", __name__)
 PLAN_FIELDS = ("name", "audience", "seats", "price", "currency", "period_months", "channel",
@@ -54,7 +54,7 @@ def list_reports():
     """
     status = request.args.get("status", "pending")
     rows = PriceReport.query.filter_by(status=status).order_by(PriceReport.created_at)
-    return jsonify([r.to_dict() for r in rows])
+    return paginate([r.to_dict() for r in rows])
 
 
 @bp.post("/admin/reports/<int:report_id>/<action>")
