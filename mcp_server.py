@@ -16,11 +16,14 @@ import requests
 from mcp.server.mcpserver import MCPServer
 
 API = os.environ.get("SUBWISE_API_URL", "http://127.0.0.1:5000/api/v2").rstrip("/")
+API_KEY = os.environ.get("SUBWISE_API_KEY")   # optional developer key (higher limits, usage tracked)
+HEADERS = {"X-API-Key": API_KEY} if API_KEY else {}
 mcp = MCPServer("subwise-tn")
 
 
 def _get(path, **params):
-    r = requests.get(f"{API}{path}", params={k: v for k, v in params.items() if v is not None}, timeout=15)
+    r = requests.get(f"{API}{path}", params={k: v for k, v in params.items() if v is not None},
+                     headers=HEADERS, timeout=15)
     return r.json()
 
 
