@@ -1,0 +1,19 @@
+# Full stack locally: API + PostgreSQL (same setup as production)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: subwise
+      POSTGRES_PASSWORD: subwise
+      POSTGRES_DB: subwise
+    volumes: [pgdata:/var/lib/postgresql/data]
+  api:
+    build: .
+    ports: ["5000:5000"]
+    environment:
+      DATABASE_URL: postgresql://subwise:subwise@db:5432/subwise
+      JWT_SECRET_KEY: change-me-local-secret-key-32chars
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+    depends_on: [db]
+volumes:
+  pgdata:
