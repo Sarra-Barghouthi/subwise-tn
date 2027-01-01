@@ -208,7 +208,7 @@
     </section>
   </main>
 </div>
-<footer>SubWise TN · API docs at <a href="/apidocs/">/apidocs</a> · Exchange rates: open.er-api.com · Streaming data by JustWatch via TMDB</footer>
+<footer>SubWise TN · API docs at <a href="/apidocs/">/apidocs</a> · Reference exchange rates: Banque Centrale de Tunisie via Frankfurter (fallback open.er-api.com) · Card fee = 3% estimate, not an official bank charge · Streaming data by JustWatch via TMDB · <span id="rate-line"></span></footer>
 
 <script>
 const API = "/api/v2";
@@ -388,6 +388,7 @@ async function review(id, action) { await call(`/admin/reports/${id}/${action}`,
   $("p-plan").innerHTML = plans.map(opt).join("");
   $("g-plan").innerHTML = plans.filter(p => p.seats > 1).map(opt).join("");
   loadPlans(); loadStats();
+  try { const r = await call('/rates'); $('rate-line').textContent = `1 USD = ${r.tnd_per_unit.USD} TND (${r.source}, ${r.rate_date})`; } catch (e) {}
 })();
 </script>
 </body>
