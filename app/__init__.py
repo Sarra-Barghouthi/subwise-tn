@@ -51,6 +51,8 @@ def create_app(test_config=None):
             db_url = "postgresql+psycopg2://" + db_url[len(prefix):]
     app.config.update(
         SQLALCHEMY_DATABASE_URI=db_url,
+        # Neon suspends the database after 5 min idle: test each pooled connection before use
+        SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True, "pool_recycle": 280},
         JWT_SECRET_KEY=os.environ.get("JWT_SECRET_KEY", "dev-secret-change-me-in-production-please"),
         JWT_ACCESS_TOKEN_EXPIRES=timedelta(hours=12),
         SWAGGER={"title": "SubWise TN API", "uiversion": 3, "specs_route": "/apidocs/"},
