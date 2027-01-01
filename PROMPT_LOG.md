@@ -37,5 +37,30 @@ Tool: Claude (Anthropic). This log lists the prompts I used, in order, cleaned f
 - Community reports + admin validation answer the data-freshness risk from Prompt 2.
 - Keep the code simple enough to explain: one file per business area, CRUD visible in the wallet and plan management.
 
+### Prompt 6: Deployment (late December 2026)
+**Me:** I skip the GitHub Student Pack and the custom domain, they are optional. Tell me the exact steps, and do it on my PC through the browser.
+**AI output:** Step-by-step deployment: code on GitHub, PostgreSQL on Neon, Docker web service on Render. It fixed the errors found on the way (PostgreSQL driver, CI import error, stale database connections on Neon) and tested the live API.
+**My decisions:** Keep the free Render subdomain. I entered all secrets (database URL, admin password) myself in Render; they never went into the chat or the repository.
+
+### Prompt 7: Connecting TMDB (late December 2026)
+**Me:** Set up the TMDB key and test with the new updates.
+**AI output:** Guided the TMDB account and key creation and tested `/watch` on 12 titles in region TN.
+**My decisions:** I filled in the personal details and ticked the non-commercial terms myself, and pasted the key into Render myself.
+
+### Prompt 8: External assessment (late December 2026)
+**Me:** (Uploaded brief) Assess the project like a reviewer: positioning, existing APIs, comparison, justification, gaps, presentation plan and likely questions.
+**AI output:** An assessment document: landscape of existing APIs, comparison table, gap analysis, 10-minute plan and Q&A.
+**My decisions:** Priorities: data credibility first (verified sources), official exchange rates, and API keys so that other apps can use the API.
+
+### Prompt 9: Final polishing and submission (1 January 2027)
+**Me:** (Uploaded brief) Audit everything, verify prices, use Decimal and official rates, add developer API keys with quotas, improve Swagger, errors and pagination, run real tests on the live API, then write the LaTeX report, Beamer slides with a script and the Q&A. Do not invent prices, test results or features.
+**AI output:**
+- Prices re-checked on official pages: 7 of 21 verified, the rest marked "to verify" or "to fill" with notes on conflicts.
+- Version 2.1: BCT reference rates through Frankfurter with fallbacks, Decimal arithmetic, hashed API keys with quotas and rate limits, one error format, pagination, Swagger schemas, 39 tests.
+- Deployed and ran 26 live checks (all as expected); one limit found and documented: the rate limit counts per server worker.
+- Report (10 pages, Overleaf structure), Beamer slides with appendix and Gantt chart, oral script with timing, 20 questions with answers.
+
+**My decisions:** Report the real verification level (7 of 21) instead of presenting all prices as verified; present the 3% card fee as an estimate; keep the API keys limited to public data so personal data always needs a login.
+
 ---
-*Next entries: report (Overleaf), slides (Beamer), video script, deployment.*
+*Next entries: demo video.*
