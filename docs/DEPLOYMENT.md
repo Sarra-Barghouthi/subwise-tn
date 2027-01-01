@@ -36,8 +36,9 @@ Do the steps in this order. Each one takes 5 to 15 minutes.
    - `JWT_SECRET_KEY` = any long random text (40+ characters)
    - `ADMIN_PASSWORD` = a strong password for the admin account
    - `TMDB_API_KEY` = your TMDB key (step 5)
+   - optional: `RATE_LIMIT_ANON_PER_MIN` (default 60), `RATE_LIMIT_KEY_PER_MIN` (default 300), `CORS_ORIGINS` (default `*`), `FX_FEE_RATE` (default 0.03)
 5. Create. After the build, open `https://subwise-api.onrender.com/` (your URL will differ). You should see the website, and `/apidocs` should show Swagger.
-6. Every `git push` now redeploys automatically.
+6. The service was connected as a *public repository*, so it does **not** redeploy on its own: after changing code on GitHub, click **Manual Deploy → Deploy latest commit** in Render.
 
 ## Step 5: Get the free TMDB key (for "Where to watch")
 1. Sign up at themoviedb.org → Settings → API → request a key (Developer, personal/educational use).
@@ -65,6 +66,6 @@ Prof likes "hosted on multiple platforms". On Koyeb (free instance) or Railway: 
 ```
 pip install -r requirements.txt
 python run.py              # http://127.0.0.1:5000
-pytest -q                  # 8 automated tests
+pytest -q                  # 39 automated tests (offline: static rates, mocked TMDB)
 docker compose up --build  # API + PostgreSQL, like production
 ```

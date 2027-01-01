@@ -1,129 +1,132 @@
-# SubWise TN API: User Guide
+# SubWise TN API: User Guide (v2.1)
 
-Base URL (local): `http://127.0.0.1:5000/api/v2`
-Base URL (online): `https://api.<your-domain>/api/v2` (see DEPLOYMENT.md)
-Interactive documentation: `/apidocs` (try every endpoint in the browser)
+SubWise TN answers one question: **how much does a digital subscription actually cost a consumer in Tunisia, and which payment channel is cheapest?**
 
-All responses are JSON. Prices are always given in their original currency **and** converted to TND.
+- Base URL: `https://subwise-tn.onrender.com/api/v2` (local: `http://127.0.0.1:5000/api/v2`)
+- Interactive documentation (Swagger / OpenAPI 2.0): `/apidocs/`, raw spec: `/apispec_1.json`
+- Format: JSON, UTF-8. Prices are always returned in the seller's currency **and** normalised to TND.
 
-## Key ideas in 30 seconds
-- **true_monthly_tnd**: what the plan really costs you per month in dinars, including the bank fee when you pay abroad by card.
-- **uses_cti**: `true` means the payment counts against your Carte Technologique Internationale allowance (1,000 TND/year).
-- **channel**: `official` (the service's own site), `reseller` (local seller in TND) or `telco` (included in a mobile plan).
-- **status**: `verified` (checked on the official page), `to_verify`, `to_fill` (price not known yet).
+## 1. Access levels
 
-## Authentication
-Public endpoints (catalog, insights, watch) need nothing. Wallet, groups and reports need a token.
+| Endpoints | Who | How |
+|---|---|---|
+| Catalog, Insights, Watch (`/services`, `/plans`, `/bundles`, `/compare`, `/payment-routes`, `/recommend`, `/stats`, `/rates`, `/watch`) | Anyone | Anonymous: 60 requests/minute per IP. With a developer key in `X-API-Key`: 300/minute and 1,000/day per key, usage tracked |
+| My wallet, groups, price reports, developer keys (`/me/*`, `/groups*`, `/reports*`, `/developer/keys*`) | A logged-in user | `Authorization: Bearer <JWT>`. An API key is refused here (403 `api_key_not_allowed`) |
+| Admin (`/admin/*`) | An admin user | JWT whose role is `admin` |
 
-1. Create an account or log in:
+Why two mechanisms: a **JWT** identifies a *person* and protects their personal data; an **API key** identifies an *application* that reads public pricing data. A key never gives access to anyone's wallet.
+
+### Get a JWT
 ```http
 POST /api/v2/auth/login
 Content-Type: application/json
 
 {"email": "demo@subwise.tn", "password": "Demo123!"}
 ```
-2. Copy `access_token` from the response.
-3. Send it on every protected request: `Authorization: Bearer <access_token>` (in Postman: Authorization tab, type *Bearer Token*). Tokens last 12 hours.
+Send the `access_token` as `Authorization: Bearer <token>` (valid 12 hours). In Swagger: **Authorize** → `Bearer <token>`.
 
-Demo accounts: `demo@subwise.tn / Demo123!` (user), `admin@subwise.tn / Admin123!` (admin; change it in production with `ADMIN_PASSWORD`).
+### Get a developer API key
+```http
+POST /api/v2/developer/keys
+Authorization: Bearer <token>
 
-## Endpoints
+{"name": "My budget app"}
+```
+The response contains `api_key` (starts with `sw_`). **It is shown once**: the server stores only a SHA-256 hash. List your keys and their usage with `GET /developer/keys`; revoke one with `DELETE /developer/keys/{id}` (it stops working immediately). At most 5 active keys per account.
 
-### Auth
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/auth/register` | Create an account `{name, email, password}` (password 8+ characters). Returns a token. |
-| POST | `/auth/login` | Log in `{email, password}`. Returns a token. |
-| GET | `/auth/me` | Your profile (token required). |
+Responses to key holders carry `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-Quota-Remaining`.
+
+## 2. The price object
+
+| Field | Meaning |
+|---|---|
+| `price`, `currency`, `period_months` | The seller's price for one billing period (null if unknown) |
+| `channel` | `official` (provider's site or app), `reseller` (local seller, TND), `telco` (carrier billing / bundle) |
+| `price_tnd` | `price` × reference exchange rate |
+| `fx_fee_tnd`, `fx_fee_rate`, `fee_is_estimate` | Estimated card fee (3%) on a foreign-currency card payment. **An estimate, not an official bank charge** |
+| `true_monthly_tnd` | (`price_tnd` + fee) ÷ `period_months` |
+| `per_seat_monthly_tnd` | `true_monthly_tnd` ÷ `seats` (duo/family plans) |
+| `uses_cti` | `true` when the payment goes through the Carte Technologique Internationale (foreign currency + official channel) |
+| `source_url`, `verified_on`, `status`, `notes` | Where the price comes from and how reliable it is: `verified` (seller's own page), `to_verify` (secondary source), `to_fill` (unknown) |
+
+Exchange rates are **reference rates** (Banque Centrale de Tunisie via Frankfurter, fallback open.er-api.com). They are not the rate a bank applies to a card payment; `GET /rates` returns the source, the date and this disclaimer.
+
+## 3. Endpoints
 
 ### Catalog (public)
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/services` | All services. Filters: `category` (video, music, ai), `content_focus` (arabic, international, mixed). |
-| GET | `/services/{id}` | One service with all its plans. Example: `/services/spotify` |
-| GET | `/plans` | All plans with true cost, cheapest first. Filters: `service_id`, `category`, `audience`, `channel`, `status`, `max_monthly`, `sort=price|name`. |
-| GET | `/plans/{id}` | One plan. |
-| GET | `/plans/{id}/history` | Every price change of a plan (trend). |
-| GET | `/bundles` | Telco bundles. Filters: `operator`, `includes` (service id). |
-
-Example: student plans under 10 TND a month
-```http
-GET /api/v2/plans?audience=student&max_monthly=10
-```
-```json
-[{"service": "Spotify Premium", "name": "Premium Student", "price": 6.5, "currency": "TND",
-  "true_monthly_tnd": 6.5, "uses_cti": false, "status": "verified"}]
-```
+| GET | `/services` | Services. Filters: `category` (video, music, ai), `content_focus` |
+| GET | `/services/{id}` | One service with all its plans |
+| GET | `/plans` | Plans with true cost, cheapest first. Filters: `service_id`, `category`, `audience`, `channel`, `status`, `max_monthly`; `sort=price\|name`; `page`, `per_page` |
+| GET | `/plans/{id}`, `/plans/{id}/history` | One plan; its price changes |
+| GET | `/bundles` | Telco bundles. Filters: `operator`, `includes` |
 
 ### Insights (public)
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/compare?services=netflix,shahid,spotify` | Cheapest plan of each service, ranked. Optional `audience`. |
-| GET | `/payment-routes/{service_id}` | Every way to pay for one service (card, reseller, telco bundle), cheapest first, with bank fee and CTI impact. |
-| GET | `/recommend?budget=40` | Best combination within a monthly budget. Options: `audience`, `categories=video,music,ai`, `focus=arabic|international`, `avoid_cti=true`. |
-| GET | `/stats` | Min / average / max monthly cost per category, plus data quality. |
-| GET | `/rates` | Exchange rates used, and their source. |
+| GET | `/compare?services=netflix,shahid,spotify` | Cheapest plan per service, ranked |
+| GET | `/payment-routes/{service_id}` | Every way to pay (card, reseller, telco), cheapest first, with fee, CTI flag, status, source |
+| GET | `/recommend?budget=40&audience=student` | Best combination within a budget. Options: `categories`, `focus`, `avoid_cti`, `verified_only` |
+| GET | `/stats` | Min / average / max per category + data quality counts |
+| GET | `/rates` | Rates used, source, date, rate type, disclaimer |
 
-Example: a student with 30 TND who has no international card
+### Watch (public)
+| GET | `/watch?title=Squid Game` | Platforms carrying the title in Tunisia (TMDB, data by JustWatch) + cheapest SubWise plan for each |
+|---|---|---|
+
+### User (JWT)
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register`, `/auth/login`; GET `/auth/me` | Account and token |
+| GET, POST | `/me/subscriptions` | My subscriptions (`plan_id`, `payment_route`: card\|reseller\|telco, `renewal_day` 1-28) |
+| PUT, DELETE | `/me/subscriptions/{id}` | Change or remove (only your own: others return 404) |
+| GET | `/me/summary` | Monthly/yearly spend, CTI usage (%, months left, level), renewals, savings tips |
+| PUT | `/me/cti` | My yearly CTI allowance (default 1,000 TND) |
+| POST, GET, DELETE | `/groups`, `/groups/join`, `/groups/{id}/leave` | Share a duo/family plan and split it |
+| POST, GET | `/reports`, `/reports/mine` | Report a new price (moderated) |
+| POST, GET, DELETE | `/developer/keys`, `/developer/keys/{id}` | API keys for my apps |
+
+### Admin (admin JWT)
+`GET /admin/dashboard` · `GET /admin/reports?status=pending` · `POST /admin/reports/{id}/approve|reject` · `POST /admin/plans` · `PUT /admin/plans/{id}` · `DELETE /admin/plans/{id}`
+
+## 4. Errors, pagination, limits
+
+Every error has the same shape:
+```json
+{"error": "audience must be one of individual, student, duo, family", "code": "invalid_parameter", "status": 400, "parameter": "audience"}
+```
+
+| Status | Typical `code` |
+|---|---|
+| 400 | `invalid_parameter`, `missing_parameter`, `invalid_request`, `unknown_plan` |
+| 401 | `token_missing`, `token_invalid`, `token_expired`, `invalid_api_key` |
+| 403 | `admin_required`, `api_key_not_allowed` |
+| 404 | `not_found`, `unknown_service`, `unknown_plan`, `endpoint_not_found`, `title_not_found` |
+| 409 | `conflict`, `too_many_keys` |
+| 429 | `rate_limited` (with `Retry-After`), `quota_exceeded` |
+| 503 | `tmdb_not_configured`, `tmdb_unavailable` |
+
+Lists (`/services`, `/plans`, `/reports/mine`, `/admin/reports`) always return a JSON array and an `X-Total-Count` header; add `?page=2&per_page=20` (max 100) to paginate (`X-Page`, `X-Per-Page`, `Link` headers).
+
+## 5. Examples
+
+Student plans under 10 TND:
+```http
+GET /api/v2/plans?audience=student&max_monthly=10
+```
+```json
+[{"service": "Spotify Premium", "name": "Premium Student", "price": 6.5, "currency": "TND", "channel": "official",
+  "true_monthly_tnd": 6.5, "uses_cti": false, "status": "verified", "source_url": "https://www.spotify.com/tn-ar/student/"}]
+```
+
+A budget of 30 TND without an international card:
 ```http
 GET /api/v2/recommend?budget=30&audience=student&categories=music,video&avoid_cti=true
 ```
 
-### Where to watch (public)
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/watch?title=Squid Game` | Platforms carrying the title in Tunisia, with the cheapest SubWise plan for each. Optional `region` (default TN). Returns 503 if the server has no TMDB key. |
+## 6. Use from an AI assistant (MCP)
+`mcp_server.py` exposes 5 tools (`list_plans`, `compare_services`, `recommend_for_budget`, `ways_to_pay`, `where_to_watch`) that call this API over HTTP. Set `SUBWISE_API_URL` and, optionally, `SUBWISE_API_KEY`.
 
-### My wallet (token required)
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/me/subscriptions` | My subscriptions. |
-| POST | `/me/subscriptions` | Add one `{plan_id, payment_route: card|reseller|telco, renewal_day: 1-28}`. |
-| PUT | `/me/subscriptions/{id}` | Change payment route, renewal day or plan. |
-| DELETE | `/me/subscriptions/{id}` | Remove it. |
-| GET | `/me/summary` | Monthly and yearly spend, CTI allowance used (%, months left, level ok/warning/exceeded), next renewals, savings tips. |
-| PUT | `/me/cti` | Set my allowance `{cti_allowance: 1000}`. |
-
-### Sharing groups (token required)
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/groups` | Create a group on a duo/family plan `{name, plan_id}`. Returns an `invite_code`. |
-| POST | `/groups/join` | Join with `{invite_code}`. |
-| GET | `/groups` | My groups with how much each member pays. |
-| DELETE | `/groups/{id}/leave` | Leave (deletes the group if you are the owner). |
-
-### Price reports (token required)
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/reports` | Report a new price `{plan_id, reported_price, currency, evidence_url, comment}`. Status starts as `pending`. |
-| GET | `/reports/mine` | My reports and their status. |
-
-### Admin (admin token required)
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/admin/dashboard` | Users, plans, missing prices, pending reports. |
-| GET | `/admin/reports?status=pending` | Reports to review. |
-| POST | `/admin/reports/{id}/approve` or `/reject` | Approving updates the plan price and writes its history. |
-| POST | `/admin/plans` | Create a plan. |
-| PUT | `/admin/plans/{id}` | Update a plan (price changes go to history). |
-| DELETE | `/admin/plans/{id}` | Delete a plan (refused with 409 if users track it). |
-
-## Errors
-| Code | Meaning |
-|---|---|
-| 400 | Missing or invalid field (the message says which) |
-| 401 | No token, invalid token or expired token |
-| 403 | Logged in but not allowed (admin only) |
-| 404 | Resource not found |
-| 409 | Conflict (email taken, already in group, group full...) |
-| 503 | External service unavailable (TMDB) |
-
-Every error looks like `{"error": "explanation"}`.
-
-## Use it from an AI assistant (MCP)
-`mcp_server.py` exposes 5 tools (`list_plans`, `compare_services`, `recommend_for_budget`, `ways_to_pay`, `where_to_watch`). Add it to Claude Desktop's config:
-```json
-{"mcpServers": {"subwise": {"command": "python", "args": ["/path/to/mcp_server.py"],
-  "env": {"SUBWISE_API_URL": "https://api.<your-domain>/api/v2"}}}}
-```
-Then ask: *"With 35 TND a month, what's the best music + video combo for a student in Tunisia?"*
+## 7. Attribution
+Streaming availability: TMDB, data by JustWatch. Reference rates: Banque Centrale de Tunisie via Frankfurter; open.er-api.com. Prices: each price's `source_url`.

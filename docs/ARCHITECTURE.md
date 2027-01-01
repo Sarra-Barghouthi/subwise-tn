@@ -28,11 +28,12 @@ Young Tunisians pay for Netflix, Spotify, Shahid, YouTube Premium or ChatGPT, bu
 | Data freshness | Maintained by the provider | Maintained by the site | Provider | **Community reports + admin moderation** |
 | Public REST API with docs | Yes (paid key) | No | Yes | **Yes (Swagger)** |
 
-**Reuse instead of rebuilding:** SubWise does not re-create exchange rates or catalogue data. It **consumes two external APIs** and adds the local layer on top:
+**Reuse instead of rebuilding:** SubWise does not re-create exchange rates or catalogue data. It **consumes three external APIs** and adds the local layer on top:
 
 | External API | What we use it for | Cost |
 |---|---|---|
-| open.er-api.com | Live TND exchange rates (cached 6 h, static fallback if down) | Free, no key |
+| Frankfurter, provider BCT | Official reference rates of the Banque Centrale de Tunisie (USD, EUR → TND), cached 6 h | Free, open source, no key |
+| open.er-api.com | Fallback rates if Frankfurter fails; a static table is the last resort | Free, no key |
 | TMDB (data by JustWatch) | Which platforms carry a movie/series **in Tunisia** (`watch/providers`, region `TN`) | Free key |
 
 ## 3. Actors and use cases
@@ -65,12 +66,15 @@ The system goes **from the market to the citizen**: providers' prices come in (s
 flowchart TB
     subgraph Clients
         WEB[Website<br/>HTML + JavaScript]
+        APP[Partner apps<br/>X-API-Key]
         PM[Postman / curl]
         SW[Swagger UI /apidocs]
         MCP[MCP server<br/>Claude Desktop, Cursor]
     end
     subgraph API[SubWise REST API - Flask, /api/v2]
+        ACC[[access layer<br/>API keys, quotas, rate limits]]
         AUTH[auth<br/>JWT login]
+        DEV[developer<br/>API keys]
         CAT[catalog<br/>services, plans, bundles]
         INS[insights<br/>compare, recommend, routes, stats]
         WAT[watch]
@@ -81,13 +85,15 @@ flowchart TB
         PRC[[pricing engine<br/>true cost, CTI]]
     end
     DB[(PostgreSQL<br/>SQLite locally)]
-    FX[open.er-api.com]
+    BCT[Frankfurter<br/>BCT reference rates]
+    FX[open.er-api.com<br/>fallback]
     TMDB[TMDB / JustWatch]
 
-    WEB & PM & SW --> API
+    WEB & APP & PM & SW --> ACC --> API
     MCP -->|HTTP| API
     CAT & INS & WAL & GRP --> PRC
-    PRC --> FX
+    PRC --> BCT
+    PRC -.fallback.-> FX
     WAT --> TMDB
     API --> DB
 ```
@@ -110,6 +116,7 @@ erDiagram
     PLANS ||--o{ PRICE_REPORTS : "reported for"
     PLANS ||--o{ SHARING_GROUPS : "shared in"
     SHARING_GROUPS ||--o{ GROUP_MEMBERS : has
+    USERS ||--o{ API_KEYS : owns
 
     USERS { int id PK; string email UK; string password_hash; string role; float cti_allowance }
     SERVICES { string id PK; string name; string category; string content_focus; string tmdb_provider }
@@ -120,6 +127,7 @@ erDiagram
     SHARING_GROUPS { int id PK; int owner_id FK; int plan_id FK; string invite_code UK }
     GROUP_MEMBERS { int id PK; int group_id FK; int user_id FK }
     PRICE_REPORTS { int id PK; int user_id FK; int plan_id FK; float reported_price; string status }
+    API_KEYS { int id PK; int user_id FK; string prefix; string key_hash UK; int daily_quota; int usage_today; datetime revoked_at }
 ```
 
 **Design choices**
@@ -137,16 +145,16 @@ sequenceDiagram
     participant C as Client
     participant API as /plans
     participant P as Pricing engine
-    participant FX as open.er-api.com
+    participant FX as Frankfurter (BCT)
     C->>API: GET /api/v2/plans?service_id=netflix
     API->>P: plan_cost(plan)
-    P->>FX: latest TND rates (if cache older than 6 h)
-    FX-->>P: 1 USD = 3.08 TND
+    P->>FX: latest reference rates (if cache older than 6 h)
+    FX-->>P: 1 USD = 3.1512 TND (30 Dec 2026)
     P-->>API: price_tnd, + 3% bank fee if paid abroad by card, uses_cti = true
     API-->>C: 200 JSON with true_monthly_tnd and per_seat_monthly_tnd
 ```
 
-**Formula:** `true_monthly = (price × rate + bank_fee) / period_months`, where `bank_fee = 3%` only when the plan is billed in a foreign currency **and** paid by card on the official site. That card payment is also the only case that counts against the CTI allowance. The fee rate is configurable (`FX_FEE_RATE`).
+**Formula:** `true_monthly = (price × reference_rate + card_fee) / period_months`, where `card_fee = 3%` only when the plan is billed in a foreign currency **and** paid by card on the official site. That card payment is also the only case that counts against the CTI allowance. The 3% is an **estimate** of the bank margin and commission (configurable with `FX_FEE_RATE`), not an official bank charge; the reference rate is not the rate a bank applies. All money arithmetic uses Python `Decimal`, rounded once to 0.01 TND.
 
 ### 6.2 Community price report and moderation
 ```mermaid
@@ -165,7 +173,13 @@ sequenceDiagram
 ```
 This solves the biggest weakness of a price API (out-of-date data) without paying for a data provider.
 
-### 6.3 Authentication (JWT)
+### 6.3 Access layer: JWT for people, API keys for applications
+- `app/access.py` runs before every request. Public blueprints (catalog, insights, watch) accept anonymous calls (60/min per IP) or an `X-API-Key` (300/min, 1,000/day, usage counted in the database).
+- Keys are created by a logged-in user (`POST /developer/keys`), shown once, stored as SHA-256 hashes, revocable.
+- A key sent to a personal or admin endpoint is refused with 403 `api_key_not_allowed`: an application never reads someone's wallet.
+- The per-minute limiter is in memory per server process (enough here; Redis would be needed at scale); daily quotas are in the database.
+
+### 6.4 Authentication (JWT)
 1. `POST /auth/login` checks the password hash and returns a signed token containing the user id and **role**.
 2. The client sends `Authorization: Bearer <token>` on protected endpoints.
 3. `@jwt_required()` protects user endpoints; `@admin_required` also checks `role == "admin"` (403 otherwise).
@@ -180,7 +194,9 @@ This solves the biggest weakness of a price API (out-of-date data) without payin
 | Filters as query parameters | `/plans?category=music&audience=student&max_monthly=15` |
 | HTTP verbs = CRUD | GET read, POST create, PUT update, DELETE delete |
 | Status codes | 200 OK, 201 created, 204 deleted, 400 bad input, 401 no/invalid token, 403 wrong role, 404 not found, 409 conflict, 503 external API unavailable |
-| Errors as JSON | `{"error": "plan not found"}` |
+| Errors as JSON | `{"error": "plan not found", "code": "unknown_plan", "status": 404}` |
+| Pagination | `?page=&per_page=` (max 100), `X-Total-Count` and `Link` headers, body stays a list |
+| Rate limits | 429 `rate_limited` with `Retry-After`; 429 `quota_exceeded` for keys |
 | Self-documented | OpenAPI spec generated from the code, browsable at `/apidocs` |
 
 ## 8. Deployment architecture
@@ -200,8 +216,12 @@ flowchart LR
 - Render's free filesystem is wiped on restart, so data lives in **Neon** (managed PostgreSQL, free plan), not in SQLite.
 - Secrets (`JWT_SECRET_KEY`, `DATABASE_URL`, `TMDB_API_KEY`) are environment variables, never in the code.
 
+### 8.1 Seed synchronisation
+`data/seed_data.json` is loaded at start-up. New plans are inserted; a plan still holding its seed values is updated from the file; a plan changed by an admin or an approved community report is never overwritten; a seed plan removed from the file is deleted only if no user references it. A small migration adds columns introduced after the first deployment.
+
 ## 9. Limits and next steps (honest assessment)
-- Several prices are still `to_verify` / `to_fill`. The community report flow is the long-term answer.
-- The 3% bank fee is an estimate; it is a setting because banks differ.
+- 7 of 21 plans are verified on the seller's own page, 11 come from secondary sources, 3 prices are unknown. The community report flow is the long-term answer.
+- The 3% card fee is an estimate; it is a setting because banks differ.
+- The per-minute rate limiter is per server process.
 - Free Render instances sleep after 15 minutes without traffic, so the first request after that takes about a minute.
 - Next: email reminders before renewals, price-drop alerts, Arabic interface.
