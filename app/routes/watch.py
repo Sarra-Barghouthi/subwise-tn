@@ -30,7 +30,7 @@ def watch():
         info = where_to_watch(title, request.args.get("region", "TN").upper())
     except TMDBNotConfigured:
         return error("TMDB_API_KEY is not configured on the server", 503)
-    except requests.RequestException:
+    except (requests.RequestException, ValueError, KeyError):
         return error("TMDB is unreachable right now", 503)
     if not info:
         return error("title not found", 404)
