@@ -9,7 +9,7 @@ from datetime import timedelta
 from flasgger import Swagger
 from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
-from sqlalchemy.exc import IntegrityError, OperationalError
+from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 
 from .extensions import db, jwt
 
@@ -45,8 +45,10 @@ SWAGGER_TEMPLATE = {
 def create_app(test_config=None):
     app = Flask(__name__, static_folder="static")
     db_url = os.environ.get("DATABASE_URL", "sqlite:///" + os.path.join(app.instance_path, "subwise.db"))
-    if db_url.startswith("postgres://"):            # some hosts give the old URL scheme
-        db_url = db_url.replace("postgres://", "postgresql://", 1)
+    # PostgreSQL in production: use the psycopg2 driver (installed from requirements.txt)
+    for prefix in ("postgres://", "postgresql://"):
+        if db_url.startswith(prefix):
+            db_url = "postgresql+psycopg2://" + db_url[len(prefix):]
     app.config.update(
         SQLALCHEMY_DATABASE_URI=db_url,
         JWT_SECRET_KEY=os.environ.get("JWT_SECRET_KEY", "dev-secret-change-me-in-production-please"),
@@ -104,9 +106,11 @@ def create_app(test_config=None):
         try:
             db.create_all()
             seed_database()
-        except (IntegrityError, OperationalError):
-            # another server worker seeded the database at the same moment: nothing to do
+        except (IntegrityError, OperationalError, ProgrammingError) as e:
+            # another server worker created/seeded the database at the same moment: nothing to do
             db.session.rollback()
+            if not isinstance(e, IntegrityError) and "already exists" not in str(e):
+                raise
     return app
 
 
